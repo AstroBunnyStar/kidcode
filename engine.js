@@ -1,4 +1,4 @@
-/* kidcode engine: the adaptive rules, the progress model and the preview builder.
+/* kidcode engine: the adaptive rules, the progress model, the sandbox pages + planner, the tidy helper and the preview builder.
    no dom here on purpose, so the same file runs in the browser and in tests. */
 
 (function (root, factory) {
@@ -7,10 +7,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var PROGRESS_KEY = 'kidcode:v1';
-  var SANDBOX_KEY = 'kidcode:sandbox:v1';
+  var PROGRESS_KEY = 'kidcode:v1';          /* lesson progress only */
+  var SANDBOX_KEY = 'kidcode:sandbox:v1';   /* the kid's own pages + planner. never touched by lesson resets. */
   var STEPS_AT = 2;   /* wrong tries before we show tiny steps + extra hints */
   var EASIER_AT = 3;  /* wrong tries before we offer the easier task */
+  var MAX_PAGES = 8;  /* sandbox pages a kid can keep at once */
+  var MAX_TODOS = 30; /* planner to-do items */
 
   /* ---------- progress records ---------- */
 
@@ -67,6 +69,14 @@
       d.bonusShown = r.bonusShown === true;
       d.code = typeof r.code === 'string' ? r.code : null;
     });
+    /* if a later lesson is open in this save (for example from before the newer lessons existed),
+       the lessons before it are open too */
+    var hi = -1;
+    ids.forEach(function (id, i) {
+      var e = p.lessons[id];
+      if (e.unlocked || e.done || e.skipped) hi = i;
+    });
+    for (var j = 0; j < hi; j++) p.lessons[ids[j]].unlocked = true;
     p.last = typeof raw.last === 'string' ? raw.last : null;
     if (ids.length) p.lessons[ids[0]].unlocked = true;
     return p;
@@ -102,6 +112,206 @@
   function saveJSON(storage, key, value) {
     try { storage.setItem(key, JSON.stringify(value)); return true; }
     catch (e) { return false; }
+  }
+
+  /* ---------- my own site: pages + planner (its own save, never touched by lesson stuff) ---------- */
+
+  function freshSandbox() {
+    return { v: 2, activeId: null, pages: [], planner: { title: '', goal: '', todos: [] } };
+  }
+
+  function normalizePlanner(raw) {
+    var pl = { title: '', goal: '', todos: [] };
+    if (!raw || typeof raw !== 'object') return pl;
+    if (typeof raw.title === 'string') pl.title = raw.title.slice(0, 80);
+    if (typeof raw.goal === 'string') pl.goal = raw.goal.slice(0, 240);
+    var seen = {};
+    (Array.isArray(raw.todos) ? raw.todos : []).forEach(function (t) {
+      if (!t || typeof t !== 'object') return;
+      var text = (typeof t.text === 'string' ? t.text : '').trim().slice(0, 120);
+      if (!text || pl.todos.length >= MAX_TODOS) return;
+      var id = (typeof t.id === 'string' && t.id && !seen[t.id]) ? t.id : null;
+      if (!id) { var n = 1; while (seen['t' + n]) n++; id = 't' + n; }
+      seen[id] = true;
+      pl.todos.push({ id: id, text: text, done: t.done === true });
+    });
+    return pl;
+  }
+
+  function nextPageId(s) {
+    var used = {};
+    s.pages.forEach(function (p) { used[p.id] = true; });
+    var n = 1;
+    while (used['p' + n]) n++;
+    return 'p' + n;
+  }
+
+  /* take whatever was in localStorage and make it safe to use */
+  function normalizeSandbox(raw) {
+    var s = freshSandbox();
+    if (!raw || typeof raw !== 'object') return s;
+    var seen = {};
+    (Array.isArray(raw.pages) ? raw.pages : []).forEach(function (p) {
+      if (!p || typeof p !== 'object' || s.pages.length >= MAX_PAGES) return;
+      var id = (typeof p.id === 'string' && p.id) ? p.id : nextPageId(s);
+      if (seen[id]) id = nextPageId(s);
+      seen[id] = true;
+      var name = (typeof p.name === 'string' && p.name.trim()) ? p.name.trim().slice(0, 40) : 'my page';
+      s.pages.push({
+        id: id,
+        name: name,
+        template: (typeof p.template === 'string' && p.template) ? p.template : 'blank',
+        code: (typeof p.code === 'string') ? p.code : ''
+      });
+    });
+    s.activeId = null;
+    if (typeof raw.activeId === 'string') {
+      for (var i = 0; i < s.pages.length; i++) if (s.pages[i].id === raw.activeId) { s.activeId = raw.activeId; break; }
+    }
+    if (!s.activeId && s.pages.length) s.activeId = s.pages[0].id;
+    s.planner = normalizePlanner(raw.planner);
+    return s;
+  }
+
+  function getPage(s, id) {
+    for (var i = 0; i < s.pages.length; i++) if (s.pages[i].id === id) return s.pages[i];
+    return null;
+  }
+  function activePage(s) { return getPage(s, s.activeId) || s.pages[0] || null; }
+
+  function addPage(s, name, template, code) {
+    if (!s || !Array.isArray(s.pages) || s.pages.length >= MAX_PAGES) return null;
+    var clean = (typeof name === 'string' ? name.trim() : '').slice(0, 40);
+    if (!clean) clean = 'my page ' + (s.pages.length + 1);
+    var page = {
+      id: nextPageId(s),
+      name: clean,
+      template: (typeof template === 'string' && template) ? template : 'blank',
+      code: typeof code === 'string' ? code : ''
+    };
+    s.pages.push(page);
+    s.activeId = page.id;
+    return page;
+  }
+
+  function deletePage(s, id) {
+    var idx = -1;
+    for (var i = 0; i < s.pages.length; i++) if (s.pages[i].id === id) idx = i;
+    if (idx < 0) return false;
+    s.pages.splice(idx, 1);
+    if (s.activeId === id) s.activeId = s.pages.length ? s.pages[Math.min(idx, s.pages.length - 1)].id : null;
+    return true;
+  }
+
+  function renamePage(s, id, name) {
+    var p = getPage(s, id);
+    var clean = (typeof name === 'string' ? name.trim() : '').slice(0, 40);
+    if (!p || !clean) return false;
+    p.name = clean;
+    return true;
+  }
+
+  /* file name for "download my page": "my pet page" becomes my-pet-page.html */
+  function pageFileName(name) {
+    var slug = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    return (slug || 'my-own-site') + '.html';
+  }
+
+  function addTodo(s, text) {
+    var clean = (typeof text === 'string' ? text.trim() : '').slice(0, 120);
+    if (!clean || !s.planner || s.planner.todos.length >= MAX_TODOS) return null;
+    var used = {};
+    s.planner.todos.forEach(function (t) { used[t.id] = true; });
+    var n = 1;
+    while (used['t' + n]) n++;
+    var todo = { id: 't' + n, text: clean, done: false };
+    s.planner.todos.push(todo);
+    return todo;
+  }
+  function toggleTodo(s, id) {
+    var list = (s.planner && s.planner.todos) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list[i].done = !list[i].done; return true; }
+    return false;
+  }
+  function deleteTodo(s, id) {
+    var list = (s.planner && s.planner.todos) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list.splice(i, 1); return true; }
+    return false;
+  }
+
+  /* "start over" on the home page: clears lesson progress only.
+     the sandbox key is never read or written here, so their own pages and planner stay put. */
+  function resetProgressIn(storage, ids) {
+    var p = freshProgress(ids);
+    saveJSON(storage, PROGRESS_KEY, p);
+    return p;
+  }
+
+  /* ---------- tidy helper: friendly tips about messy code ---------- */
+
+  var TIDY_TAGS = ['p', 'div', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'a', 'button', 'strong', 'em', 'span', 'style', 'script', 'section', 'label'];
+
+  function tidyTips(code) {
+    code = String(code == null ? '' : code);
+    var tips = [];
+    var noComments = code.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+
+    /* 1. long unclosed tags: opened more than closed */
+    var worst = null;
+    TIDY_TAGS.forEach(function (tag) {
+      var open = (noComments.match(new RegExp('<' + tag + '(?:\\s[^>]*)?>', 'gi')) || []).length;
+      var selfClose = (noComments.match(new RegExp('<' + tag + '(?:\\s[^>]*)?/>', 'gi')) || []).length;
+      var close = (noComments.match(new RegExp('</' + tag + '\\s*>', 'gi')) || []).length;
+      var diff = open - selfClose - close;
+      if (diff > 0 && (!worst || diff > worst.diff)) worst = { tag: tag, diff: diff };
+    });
+    if (worst) {
+      tips.push({ kind: 'unclosed', text: 'you opened ' + worst.diff + ' more <' + worst.tag + '> than you closed. every <' + worst.tag + '> needs a </' + worst.tag + '> to go with it. long pages hide missing tags fast.' });
+    }
+
+    /* 2. lots of empty lines */
+    var gaps = code.match(/\n[ \t]*\n(?:[ \t]*\n)+/g) || [];
+    var huge = gaps.some(function (g) { return g.length >= 5; });
+    if (gaps.length >= 2 || huge) {
+      tips.push({ kind: 'blank', text: 'lots of empty lines: your code has ' + gaps.length + ' big gap' + (gaps.length === 1 ? '' : 's') + '. delete a few so it is easier to scroll and read.' });
+    }
+
+    /* 3. repeated blocks: the same long line shows up 3 or more times */
+    var counts = {}, order = [];
+    code.split(/\r?\n/).forEach(function (line) {
+      var l = line.trim();
+      if (l.length < 12) return;
+      if (/^(<!--|\/\/|\/\*|\*)/.test(l)) return;
+      if (!counts[l]) { counts[l] = 0; order.push(l); }
+      counts[l] += 1;
+    });
+    var repeat = null;
+    order.forEach(function (l) { if (counts[l] >= 3 && (!repeat || counts[l] > counts[repeat])) repeat = l; });
+    if (repeat) {
+      var short = repeat.length > 44 ? repeat.slice(0, 44) + '...' : repeat;
+      tips.push({ kind: 'repeat', text: 'the line "' + short + '" shows up ' + counts[repeat] + ' times. that is a copy-paste habit. pull it into one place (a css class, or one script) and use it from the rest.' });
+    } else {
+      /* the same inline style pasted on several tags */
+      var styles = {}, styleRepeat = null;
+      var re = /\bstyle\s*=\s*"([^"]{10,})"/gi, m;
+      while ((m = re.exec(noComments))) {
+        var v = m[1].trim();
+        styles[v] = (styles[v] || 0) + 1;
+        if (styles[v] >= 3 && !styleRepeat) styleRepeat = v;
+      }
+      if (styleRepeat) {
+        tips.push({ kind: 'repeat', text: 'the same style="..." is pasted on ' + styles[styleRepeat] + ' tags. put it in one css class in <style> and add class="box" (or any name) to each tag instead.' });
+      }
+    }
+
+    /* 4. no comments at all in a project of any size */
+    if (code.trim().length > 100) {
+      var hasComment = /<!--[\s\S]*?-->/.test(code) || /\/\*[\s\S]*?\*\//.test(code) || /(^|[^:])\/\/[^\n]*/.test(code);
+      if (!hasComment) {
+        tips.push({ kind: 'comment', text: 'no comments yet. add a short note with <!-- ... --> in html or /* ... */ in css so future you knows what each part is for.' });
+      }
+    }
+    return tips;
   }
 
   /* ---------- the map: unlock, done, skip, jump ---------- */
@@ -278,12 +488,29 @@
     SANDBOX_KEY: SANDBOX_KEY,
     STEPS_AT: STEPS_AT,
     EASIER_AT: EASIER_AT,
+    MAX_PAGES: MAX_PAGES,
+    MAX_TODOS: MAX_TODOS,
     freshRecord: freshRecord,
     freshProgress: freshProgress,
     normalizeProgress: normalizeProgress,
     getStorage: getStorage,
     loadJSON: loadJSON,
     saveJSON: saveJSON,
+    freshSandbox: freshSandbox,
+    normalizePlanner: normalizePlanner,
+    normalizeSandbox: normalizeSandbox,
+    nextPageId: nextPageId,
+    getPage: getPage,
+    activePage: activePage,
+    addPage: addPage,
+    deletePage: deletePage,
+    renamePage: renamePage,
+    pageFileName: pageFileName,
+    addTodo: addTodo,
+    toggleTodo: toggleTodo,
+    deleteTodo: deleteTodo,
+    resetProgressIn: resetProgressIn,
+    tidyTips: tidyTips,
     isUnlocked: isUnlocked,
     isDone: isDone,
     pickStart: pickStart,
