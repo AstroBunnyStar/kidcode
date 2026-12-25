@@ -1,4 +1,4 @@
-/* home page: progress, the map, the jump option. */
+/* home page: progress, the map, the jump option. lesson progress only. */
 (function () {
   'use strict';
   var E = window.KidCodeEngine;
@@ -48,7 +48,7 @@
 
     var startBtn = $('startBtn');
     if (start < 0) {
-      startBtn.textContent = 'all nine done! go freestyle →';
+      startBtn.textContent = 'all done! go freestyle →';
       startBtn.setAttribute('href', 'sandbox.html');
     } else if (start === 0) {
       startBtn.textContent = 'start lesson 1 →';
@@ -152,13 +152,13 @@
     renderMap(start);
   }
 
+  /* start over clears lesson progress only. the sandbox save (pages + planner) lives under its own key and is never touched. */
   $('resetProgress').addEventListener('click', function () {
-    var ok = window.confirm('start over? this clears your lesson progress. your own site in the sandbox stays safe.');
+    var ok = window.confirm('start over? this clears lesson progress only. your own site pages and planner in the sandbox stay right where they are.');
     if (!ok) return;
-    progress = E.freshProgress(IDS);
-    save();
+    progress = E.resetProgressIn(storage, IDS);
     renderAll();
-    toast('fresh start. lesson 1 is open. have fun.');
+    toast('fresh start. lesson 1 is open. your own site is untouched.');
   });
 
   renderJump();
