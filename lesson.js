@@ -51,6 +51,8 @@
   var hintBtn = $('hintBtn');
   var hintBox = $('hintBox');
   var saveNote = $('saveNote');
+  var tidyBtn = $('tidyBtn');
+  var tidyBox = $('tidyBox');
 
   function save() { E.saveJSON(storage, E.PROGRESS_KEY, progress); }
   function lessonHref(i) { return 'lesson.html?id=' + encodeURIComponent(IDS[i]); }
@@ -392,6 +394,31 @@
     save();
     updateAdaptiveUI();
     if (!hintBox.hidden) hintBox.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- tidy check: only on the later lessons ---------- */
+
+  tidyBtn.hidden = !lesson.tidy;
+  tidyBtn.addEventListener('click', function () {
+    var tips = E.tidyTips(editor.value);
+    var ul = $('tidyList');
+    ul.innerHTML = '';
+    if (!tips.length) {
+      var okLi = document.createElement('li');
+      okLi.className = 'tidy-ok';
+      okLi.textContent = 'looking tidy. no mess to report. nice work.';
+      ul.appendChild(okLi);
+    } else {
+      tips.forEach(function (tip) {
+        var li = document.createElement('li');
+        li.textContent = tip.text;
+        ul.appendChild(li);
+      });
+    }
+    $('tidyNote').textContent = tips.length ? 'tidy tips are just suggestions. fix one thing, then press tidy check again.' : 'ran a tidy check on your code. nothing to fix.';
+    tidyBox.hidden = false;
+    tidyBtn.setAttribute('aria-expanded', 'true');
+    tidyBox.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   });
 
   $('resetBtn').addEventListener('click', function () {
