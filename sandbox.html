@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>my own site · kidcode</title>
+<meta name="description" content="the kidcode sandbox: write any html, css and javascript, see it live, download it as a real .html file.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1a1e'/%3E%3Cpath d='M11.5 2.5a6 6 0 1 0 2.6 9.6 4.9 4.9 0 0 1-2.6-9.6z' fill='%23c9c3f2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#editor">skip to the code editor</a>
+
+<header class="topbar wrap wrap--wide">
+  <a class="brand" href="index.html">kidcode<span class="cursor" aria-hidden="true">_</span></a>
+  <nav class="nav" aria-label="pages">
+    <a href="index.html#map">the map</a>
+    <a href="sandbox.html" aria-current="page">my own site</a>
+    <a href="https://github.com/AstroBunnyStar/kidcode">github ↗</a>
+  </nav>
+</header>
+
+<main class="wrap wrap--wide">
+
+  <p class="crumbs"><a href="index.html">← home</a> <span class="dot">·</span> <span>sandbox</span></p>
+
+  <header class="lesson-head">
+    <h1>my own site<span class="cursor" aria-hidden="true">_</span></h1>
+    <p class="lesson-blurb">your patch of internet. write any html, css and javascript you want. the preview updates as you type. when it is ready, download it as a real <code>.html</code> file and it is yours forever. everything stays on your device.</p>
+  </header>
+
+  <section class="templates" aria-labelledby="tplTitle">
+    <h2 id="tplTitle" class="eyebrow tpl-title">pick a starter (or start from nothing)</h2>
+    <div class="tpl-row" id="tplRow"></div>
+  </section>
+
+  <section class="workbench" aria-label="sandbox editor and preview">
+    <div class="panel panel--code">
+      <div class="panel-bar">
+        <label class="panel-title" for="editor">your code</label>
+        <span class="save-note" id="saveNote" aria-live="polite"></span>
+        <button class="btn btn--tiny" id="resetBtn" type="button" title="put the starter template back">reset ↺</button>
+      </div>
+      <textarea id="editor" class="editor editor--tall" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editorHelp" title="press esc, then tab, to move out of the editor"></textarea>
+      <p class="fine editor-help" id="editorHelp">your page saves in this browser as you type. press <strong>tab</strong> to indent. press <strong>ctrl/cmd + enter</strong> to run.</p>
+    </div>
+    <div class="panel panel--preview">
+      <div class="panel-bar">
+        <span class="panel-title">preview</span>
+        <span class="fine">this is what the browser sees</span>
+      </div>
+      <iframe id="preview" class="preview preview--tall" title="live preview of your page" sandbox="allow-scripts"></iframe>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn--go btn--big" id="runBtn" type="button">run it ▶</button>
+    <button class="btn btn--moon" id="downloadBtn" type="button">download my page ↓</button>
+    <button class="btn" id="copyBtn" type="button">copy the code</button>
+    <span class="fine" id="actionNote" role="status" aria-live="polite"></span>
+  </div>
+
+  <p class="fine" style="margin-top:0.8rem;max-width:44rem">download gives you one file called <code>my-own-site.html</code>. double-click it on your computer and it opens in a browser. yep, that is a real site you made.</p>
+
+  <noscript><p class="nojs">the sandbox needs javascript to run the editor and the preview. turn it on, then reload.</p></noscript>
+</main>
+
+<footer class="wrap wrap--wide foot">
+  <p class="made">made by <strong>lunamix_</strong> (astrobunnystar). go make something weird. <span class="star" aria-hidden="true">✦</span></p>
+  <p class="colophon"><a href="https://astrobunnystar.github.io/">portfolio</a> <span class="dot">·</span> <a href="https://github.com/AstroBunnyStar/kidcode">source on github</a> <span class="dot">·</span> no trackers, no accounts, no backend. everything stays on your device.</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="sandbox-templates.js"></script>
+<script src="sandbox.js"></script>
+</body>
+</html>
