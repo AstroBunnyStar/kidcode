@@ -1,7 +1,7 @@
-/* kidcode extra: my pages, planner, tidy check, and the focus + phone rules.
+/* kidcode extra: my pages, tidy check, editor undo/redo, and the focus + phone rules.
    loaded by all three pages after style.css. */
 
-/* ---------- my pages, planner, tidy check ---------- */
+/* ---------- my pages, tidy check ---------- */
 
 .pages { margin-bottom: 1.6rem; }
 .pages-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; }
@@ -39,23 +39,15 @@
 textarea.text-input { resize: vertical; line-height: 1.45; }
 .new-page .text-input { flex: 1 1 14rem; }
 
-.planner { margin-top: 1.8rem; padding-top: 1.6rem; background: var(--lilac-soft); }
-.plan-grid { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; max-width: 34rem; }
-.plan-label { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.todo-add { display: flex; flex-wrap: wrap; gap: 0.5rem 0.7rem; align-items: center; max-width: 34rem; }
-.todo-add .text-input { flex: 1 1 14rem; }
-.todo-list { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.45rem; max-width: 34rem; }
-.todo-list li {
-  display: flex; align-items: center; gap: 0.5rem;
-  padding: 0.35rem 0.5rem 0.35rem 0.65rem;
-  background: var(--paper-light); border: 2px dashed var(--ink); border-radius: var(--crooked-sm);
-}
-.todo-list li.todo-empty { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); border-style: dotted; }
-.todo-label { flex: 1; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; overflow-wrap: anywhere; }
-.todo-label input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex: none; }
-.todo--done .todo-label span { text-decoration: line-through; color: var(--muted); }
-.todo-del { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0.1rem 0.55rem; box-shadow: none; }
+/* undo / redo: one tidy group of three buttons on the right of the code panel bar */
+.panel-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-left: auto; }
+.panel-bar .save-note { margin-left: auto; }
+.panel-bar .save-note:not(:empty) + .panel-tools { margin-left: 0; }
+.panel-bar .panel-tools .btn { margin-left: 0; }
+.history-btn { display: inline-flex; align-items: center; gap: 0.35rem; }
+.history-btn svg { flex: none; }
 .btn svg { flex: none; margin-left: 0.35rem; }
+.history-btn svg { margin-left: 0; }
 .check-mark svg, .pip svg { display: block; }
 
 .tidybox {
@@ -77,7 +69,6 @@ textarea.text-input { resize: vertical; line-height: 1.45; }
 .tidybox .fine { margin: 0.7rem 0 0; }
 
 @media (max-width: 44rem) {
-  .planner { padding: 1.5rem 1.05rem 1.15rem; }
   .page-tab-name { max-width: 10.5rem; }
   .tidybox { padding: 1rem 0.95rem; }
   .tidy-list li { grid-template-columns: 1.3rem minmax(0, 1fr); }
@@ -144,6 +135,6 @@ textarea.text-input { resize: vertical; line-height: 1.45; }
   .fine { font-size: 0.82rem; }
   .badge { font-size: 0.72rem; }
   .page-tab-name, .page-tab-ic { min-height: 44px; }
-  .todo-del { min-height: 40px; min-width: 40px; }
+  .history-btn { min-width: 44px; }
   .progress-count { font-size: 0.9rem; }
 }
