@@ -294,6 +294,15 @@
     flash('preview refreshed. looking good.');
   });
 
+  /* big bottom button on phones: same as run it, then show the preview */
+  var barBtn = $('barBtn');
+  if (barBtn) barBtn.addEventListener('click', function () {
+    runNow();
+    saveNote.textContent = 'saved';
+    flash('saved. the preview shows your page.');
+    preview.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  });
+
   $('resetBtn').addEventListener('click', function () {
     var p = current();
     if (!p) return;
