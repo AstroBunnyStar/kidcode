@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>my own site · kidcode</title>
-<meta name="description" content="the kidcode sandbox: write any html, css and javascript, see it live, keep as many pages as you like, plan your project, download it as a real .html file.">
+<meta name="description" content="the kidcode sandbox: write any html, css and javascript, see it live, keep as many pages as you like, run a tidy check, download it as a real .html file.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1a1e'/%3E%3Cpath d='M11.5 2.5a6 6 0 1 0 2.6 9.6 4.9 4.9 0 0 1-2.6-9.6z' fill='%23c9c3f2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="extra.css">
@@ -28,7 +28,7 @@
 
   <header class="lesson-head">
     <h1>my own site<span class="cursor" aria-hidden="true">_</span></h1>
-    <p class="lesson-blurb">your patch of internet. write any html, css and javascript you want. the preview updates as you type. keep as many pages as you like, plan your project, run a tidy check, and download any page as a real <code>.html</code> file. everything stays on your device, and saying "start over" on the lessons never touches this stuff.</p>
+    <p class="lesson-blurb">your patch of internet. write any html, css and javascript you want. the preview updates as you type. keep as many pages as you like, undo a mistake, run a tidy check, and download any page as a real <code>.html</code> file. everything stays on your device, and saying "start over" on the lessons never touches this stuff.</p>
   </header>
 
   <p class="howto"><span class="star" aria-hidden="true">*</span>pick a starter, or keep this page. type in the darker "your code" box. your page saves by itself.</p>
@@ -57,10 +57,14 @@
       <div class="panel-bar">
         <label class="panel-title" for="editor">your code</label>
         <span class="save-note" id="saveNote" aria-live="polite"></span>
-        <button class="btn btn--tiny" id="resetBtn" type="button" title="put the starter template back on this page">reset</button>
+        <div class="panel-tools">
+          <button class="btn btn--tiny history-btn" id="undoBtn" type="button" title="undo your last typing" disabled><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M5.8 3.6L2.4 7l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.8 7h6.4a3.6 3.6 0 0 1 0 7.2H6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>undo</button>
+          <button class="btn btn--tiny history-btn" id="redoBtn" type="button" title="redo typing you undid" disabled><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M10.2 3.6L13.6 7l-3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.2 7H6.8a3.6 3.6 0 0 0 0 7.2h2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>redo</button>
+          <button class="btn btn--tiny" id="resetBtn" type="button" title="put the starter template back on this page">reset</button>
+        </div>
       </div>
       <textarea id="editor" class="editor editor--tall" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editorHelp" title="press esc, then tab, to move out of the editor"></textarea>
-      <p class="fine editor-help" id="editorHelp">your page saves in this browser as you type. press <strong>tab</strong> to indent. press <strong>ctrl/cmd + enter</strong> to run.</p>
+      <p class="fine editor-help" id="editorHelp">your page saves in this browser as you type. press <strong>tab</strong> to indent. press <strong>ctrl/cmd + enter</strong> to run. undo with <strong>ctrl/cmd + z</strong>.</p>
     </div>
     <div class="panel panel--preview">
       <div class="panel-bar">
@@ -86,25 +90,6 @@
   </section>
 
   <p class="fine" style="margin-top:0.8rem;max-width:44rem">download gives you one file named after your page. double-click it on your computer and it opens in a browser. yep, that is a real site you made.</p>
-
-  <section class="planner card" aria-labelledby="planTitle">
-    <span class="tape tape--lilac" aria-hidden="true"></span>
-    <h2 id="planTitle" class="eyebrow">project planner</h2>
-    <p class="fine" style="margin:0 0 0.9rem">four tiny questions before you build. write the answers, list what to do, tick things off as you go. saved with your pages on this device.</p>
-    <div class="plan-grid">
-      <label class="plan-label" for="planTitleInput">what it is</label>
-      <input class="text-input" id="planTitleInput" type="text" maxlength="80" placeholder="my pet page" autocomplete="off">
-      <label class="plan-label" for="planGoalInput">who it is for, and why</label>
-      <textarea class="text-input plan-goal" id="planGoalInput" rows="2" maxlength="240" placeholder="a page for my friends, about nibbles the hamster"></textarea>
-    </div>
-    <form class="todo-add" id="todoForm">
-      <label class="sr-only" for="todoInput">add a to-do</label>
-      <input class="text-input" id="todoInput" type="text" maxlength="120" placeholder="add one thing you need to build" autocomplete="off">
-      <button class="btn btn--tiny" type="submit">+ add to-do</button>
-    </form>
-    <ul class="todo-list" id="todoList"></ul>
-    <p class="fine" id="planNote">what to build first? the smallest thing that still feels like your idea.</p>
-  </section>
 
   <noscript><p class="nojs">the sandbox needs javascript to run the editor and the preview. turn it on, then reload.</p></noscript>
 
