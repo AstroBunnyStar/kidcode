@@ -14,13 +14,17 @@
 
   function $(elId) { return document.getElementById(elId); }
 
+  /* inline svg marks for the check list. no font is needed, so they render on every device. */
+  var MARK_OK = '<svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true" focusable="false"><path d="M1.8 6.6l2.7 2.7 5.7-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var MARK_NEXT = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 1.5L8.5 6l-5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   if (!id) {
     var pick = E.pickStart(progress, IDS);
     location.replace('lesson.html?id=' + encodeURIComponent(IDS[pick < 0 ? 0 : pick]));
     return;
   }
   if (index < 0) {
-    showNote('hmm, i cannot find that lesson.', 'maybe the link has a typo in it. the map has all of them.', [{ label: 'open the map →', href: 'index.html#map', cls: 'btn btn--go' }]);
+    showNote('hmm, i cannot find that lesson.', 'maybe the link has a typo in it. the map has all of them.', [{ label: 'open the map ->', href: 'index.html#map', cls: 'btn btn--go' }]);
     return;
   }
 
@@ -30,7 +34,7 @@
   if (!rec.unlocked && !rec.done) {
     var prev = index > 0 ? LESSONS[index - 1] : null;
     var links = [];
-    if (prev) links.push({ label: 'go to lesson ' + index + ': ' + prev.title + ' →', href: 'lesson.html?id=' + encodeURIComponent(prev.id), cls: 'btn btn--go' });
+    if (prev) links.push({ label: 'go to lesson ' + index + ': ' + prev.title + ' ->', href: 'lesson.html?id=' + encodeURIComponent(prev.id), cls: 'btn btn--go' });
     links.push({ label: 'open the map', href: 'index.html#map', cls: 'btn btn--quiet' });
     showNote('this lesson is locked for now.', (prev ? 'lesson ' + index + ' (' + prev.title + ') comes first. finish it and this one pops open. ' : '') + 'if you already know the earlier stuff, you can jump ahead from the map.', links);
     return;
@@ -90,7 +94,7 @@
     $('lessonCounter').textContent = 'lesson ' + (index + 1) + ' of ' + LESSONS.length;
     $('lessonRead').innerHTML = lesson.read.map(function (p) { return '<p>' + p + '</p>'; }).join('');
     $('lessonExample').textContent = lesson.example;
-    $('skipLink').textContent = index < LESSONS.length - 1 ? 'i already know this one, jump to the next lesson →' : 'i already know this one, take me to my own site →';
+    $('skipLink').textContent = index < LESSONS.length - 1 ? 'i already know this one, jump to the next lesson ->' : 'i already know this one, take me to my own site ->';
   }
 
   function currentTaskHtml() { return (mode === 'easy' && lesson.easier) ? lesson.easier.task : lesson.task; }
@@ -176,7 +180,7 @@
       updatePreview();
       rec.code = editor.value;
       save();
-      saveNote.textContent = 'saved ✓';
+      saveNote.textContent = 'saved';
     }, 320);
   });
 
@@ -205,7 +209,7 @@
       var mark = document.createElement('span');
       mark.className = 'check-mark';
       mark.setAttribute('aria-hidden', 'true');
-      mark.textContent = r.ok ? '✓' : '▸';
+      mark.innerHTML = r.ok ? MARK_OK : MARK_NEXT;
       var sr = document.createElement('span');
       sr.className = 'sr-only';
       sr.textContent = r.ok ? 'done: ' : 'not yet: ';
@@ -224,7 +228,7 @@
     box.className = 'bonus-box' + (rec.bonus === 'done' ? ' bonus--done' : (state === 'tried' ? ' bonus--waiting' : ''));
     box.id = 'bonusBox';
     var h = document.createElement('h3');
-    h.textContent = rec.bonus === 'done' ? 'bonus challenge ⭐ done!' : 'bonus challenge ⭐';
+    h.textContent = rec.bonus === 'done' ? 'bonus challenge done!' : 'bonus challenge';
     var p = document.createElement('p');
     p.innerHTML = lesson.bonus.task;
     box.appendChild(h);
@@ -253,7 +257,7 @@
 
     var head = document.createElement('p');
     head.className = 'fb-head';
-    head.textContent = mode === 'easy' ? 'nice! easy mode cleared. ✦' : 'nice! you did it. ✦';
+    head.textContent = mode === 'easy' ? 'nice! easy mode cleared.' : 'nice! you did it.';
 
     var sub = document.createElement('p');
     sub.className = 'fb-sub';
@@ -276,12 +280,12 @@
       main = document.createElement('a');
       main.className = 'btn btn--go';
       main.href = lessonHref(index + 1);
-      main.textContent = 'next lesson: ' + LESSONS[index + 1].title + ' →';
+      main.textContent = 'next lesson: ' + LESSONS[index + 1].title + ' ->';
     } else {
       main = document.createElement('a');
       main.className = 'btn btn--go';
       main.href = 'sandbox.html';
-      main.textContent = 'keep going in my own site →';
+      main.textContent = 'keep going in my own site ->';
     }
     row.appendChild(main);
 
@@ -290,7 +294,7 @@
       bonusBtn.type = 'button';
       bonusBtn.id = 'bonusBtn';
       bonusBtn.className = 'btn btn--moon';
-      bonusBtn.textContent = 'bonus challenge ⭐';
+      bonusBtn.textContent = 'bonus challenge';
       row.appendChild(bonusBtn);
     }
 
@@ -300,7 +304,7 @@
       skipBtn.type = 'button';
       skipBtn.id = 'skipAheadBtn';
       skipBtn.className = 'btn';
-      skipBtn.textContent = 'skip ahead to lesson ' + (skipTarget + 1) + ': ' + LESSONS[skipTarget].title + ' →';
+      skipBtn.textContent = 'skip ahead to lesson ' + (skipTarget + 1) + ': ' + LESSONS[skipTarget].title + ' ->';
       row.appendChild(skipBtn);
     }
 
@@ -433,7 +437,7 @@
     save();
     updatePreview();
     lastCheckedCode = null;
-    saveNote.textContent = 'reset ✓';
+    saveNote.textContent = 'reset done';
     editor.focus();
   });
 
