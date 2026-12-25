@@ -65,6 +65,8 @@ tests/unit.test.cjs   node tests for the checks, adaptive rules, sandbox storage
 
 no dependencies. no npm install. open `index.html` and it works.
 
+ui icons (pencil, x, tick, star, paw, play, page, and the arrows in buttons) are small inline svg or plain words, so they never turn into empty boxes when a device is missing a symbol font. arrows in running text are written as `->`.
+
 ## how to add a lesson
 
 1. open `lessons.js`. the lessons are one big list called `LESSONS`, in order. the order in the list is the order on the map.
@@ -111,7 +113,7 @@ tips:
 
 ## how to add a sandbox starter
 
-open `sandbox-templates.js` and add `{ id, name, emoji, about, html }` to the list. make `html` a complete page (`<!doctype html>` and all) so the download works as-is.
+open `sandbox-templates.js` and add `{ id, name, about, html }` to the list. make `html` a complete page (`<!doctype html>` and all) so the download works as-is. the picker icon comes from `id` in `sandbox.js` (`fan`, `pet`, `game`, `blank`); any other id gets the blank page icon.
 
 ## tests
 
