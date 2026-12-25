@@ -36,7 +36,8 @@ index.html            the home page: hero, progress pips, the lesson map, jump p
 lesson.html           one lesson page (reads ?id=<lesson-id>)
 sandbox.html          "my own site" sandbox
 style.css             one stylesheet for all three pages
-lessons.js            all nine lessons: read, example, task, starter, checks, hints, steps, easier, bonus
+lessons.js            all nine lessons: read, example, task, starter, hints, steps, easier, bonus (and which check to use)
+checks.js             the helpers + the kind automatic checks for every lesson (checksLesson1 ... checksLesson9)
 engine.js             adaptive rules + progress model + preview builder (no dom, runs in node too)
 home.js               home page logic
 lesson.js             lesson page logic (editor, preview, checks, hints, saves)
@@ -64,22 +65,22 @@ no dependencies. no npm install. open `index.html` and it works.
   example: '<h1>a tiny example</h1>',   // shown as plain text in the "tiny example" box
   task: 'what to try. <code>&lt;code&gt;</code> works here too.',
   starter: '<h2>starter code the lesson opens with</h2>',   // must FAIL the checks at first
-  checks: function (code) { return checksMyLesson(code); }, // returns [{ok, text}, ...]
+  checks: 'checksMyLesson',     // a check by name from checks.js, or write a function here
   steps: ['step one', 'step two', 'step three'],            // shown after 2 wrong runs (plain text)
   hints: ['gentle nudge', 'stronger hint', 'very direct', 'basically the answer'],
   easier: {                       // optional but nice: same idea, smaller bite
     task: 'the smaller task.',
     starter: '<h2>smaller starter</h2>',
-    checks: function (code) { return checksMyLesson(code, true); }
+    checks: 'checksMyLessonEasy'   // the easier checks can be their own name in checks.js
   },
   bonus: {                        // offered after a first-try pass
     task: 'a small extra challenge.',
-    check: function (code) { return /something/i.test(code); }   // true = bonus done
+    check: 'bonusMyLesson'        // true = bonus done
   }
 }
 ```
 
-4. write the check function near the other `checksLessonX` helpers at the bottom of `lessons.js`. each item is `{ ok: true/false, text: 'kind, simple message' }`. the lesson passes when every item is `ok: true`. use `stripHtmlComments(code)` first so starter comments don't count, and give specific messages for common mistakes ("almost, add a closing tag. it looks like `</h1>` right after your words.").
+4. write the check functions in `checks.js` (they are all `checksLessonX` / `bonusLessonX` there) and add their names to the `return { ... }` list at the bottom of `checks.js`. if you prefer, you can skip that and write `checks: function (code) { ... }` straight into the lesson object instead. each check returns a list of `{ ok: true/false, text: 'kind, simple message' }`. the lesson passes when every item is `ok: true`. use `stripHtmlComments(code)` first so starter comments don't count, and give specific messages for common mistakes ("almost, add a closing tag. it looks like `</h1>` right after your words.").
 5. that's it. the home map, progress pips, jump picker, lesson page, adaptive steps, easier mode and bonus all read from the list. nothing else to wire up.
 
 tips:
