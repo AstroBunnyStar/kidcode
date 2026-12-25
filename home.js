@@ -93,7 +93,7 @@
 
       var badges = document.createElement('div');
       badges.className = 'stop-badges';
-      if (isNext) badges.appendChild(makeBadge('start here ->', 'here'));
+      if (isNext) badges.appendChild(makeBadge('you are here', 'here'));
       var marks = E.lessonMarks(progress, IDS, i);
       marks.forEach(function (m) { badges.appendChild(makeBadge(m.text, m.kind)); });
       if (badges.childElementCount) art.appendChild(badges);
