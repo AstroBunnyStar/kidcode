@@ -1,4 +1,4 @@
-/* "my own site": named pages, templates, live preview, autosave per page, planner, tidy check, download, copy.
+/* "my own site": named pages, templates, live preview, autosave per page, undo/redo, tidy check, download, copy.
    everything here lives under E.SANDBOX_KEY, a separate save from lesson progress.
    lesson "start over" and jumping around never read or write this save. */
 (function () {
@@ -53,8 +53,10 @@
   }
 
   var timer = null;
-  var planTimer = null;
   var noteTimer = null;
+  var history = E.createHistory(200);
+  var undoBtn = $('undoBtn');
+  var redoBtn = $('redoBtn');
 
   function current() { return E.activePage(sandbox); }
   function save() { E.saveJSON(storage, E.SANDBOX_KEY, sandbox); }
@@ -77,6 +79,8 @@
   function showActive() {
     var p = current();
     editor.value = p ? p.code : '';
+    history.reset(editor.value);
+    updateHistoryButtons();
     updatePreview();
     renderPages();
     renderTemplates();
@@ -234,6 +238,8 @@
     p.template = t.id;
     p.code = t.html;
     editor.value = t.html;
+    history.reset(t.html);
+    updateHistoryButtons();
     save();
     updatePreview();
     renderTemplates();
@@ -255,6 +261,8 @@
 
   editor.addEventListener('input', function () {
     clearTimeout(timer);
+    history.record(editor.value);
+    updateHistoryButtons();
     saveNote.textContent = '';
     timer = setTimeout(function () {
       updatePreview();
@@ -265,8 +273,37 @@
     }, 320);
   });
 
+  /* ---------- undo / redo: typing history for the editor ---------- */
+
+  function updateHistoryButtons() {
+    if (undoBtn) undoBtn.disabled = !history.canUndo();
+    if (redoBtn) redoBtn.disabled = !history.canRedo();
+  }
+
+  /* put one history step into the editor: preview, save and caret follow along */
+  function applyHistory(next) {
+    if (next === null) return;
+    clearTimeout(timer);
+    editor.value = next;
+    updatePreview();
+    var p = current();
+    if (p) p.code = next;
+    save();
+    saveNote.textContent = 'saved';
+    updateHistoryButtons();
+    editor.focus();
+    editor.selectionStart = editor.selectionEnd = next.length;
+  }
+  function doUndo() { applyHistory(history.undo()); }
+  function doRedo() { applyHistory(history.redo()); }
+
+  if (undoBtn) undoBtn.addEventListener('click', doUndo);
+  if (redoBtn) redoBtn.addEventListener('click', doRedo);
+
   var escaped = false;
   editor.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); if (ev.shiftKey) doRedo(); else doUndo(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && (ev.key === 'y' || ev.key === 'Y')) { ev.preventDefault(); doRedo(); return; }
     if (ev.key === 'Escape') { escaped = true; return; }
     if (ev.key === 'Tab' && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !escaped) {
       ev.preventDefault();
@@ -390,110 +427,14 @@
     $('tidyBox').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   });
 
-  /* ---------- project planner (saved with the sandbox, not with lesson progress) ---------- */
-
-  var planTitleInput = $('planTitleInput');
-  var planGoalInput = $('planGoalInput');
-  var todoInput = $('todoInput');
-
-  function plannerSaved() {
-    clearTimeout(planTimer);
-    planTimer = setTimeout(function () {
-      save();
-      $('planNote').textContent = 'saved';
-    }, 300);
-  }
-
-  planTitleInput.addEventListener('input', function () {
-    sandbox.planner.title = planTitleInput.value;
-    plannerSaved();
-  });
-  planGoalInput.addEventListener('input', function () {
-    sandbox.planner.goal = planGoalInput.value;
-    plannerSaved();
-  });
-
-  $('todoForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var todo = E.addTodo(sandbox, todoInput.value);
-    if (!todo) {
-      flash(todoInput.value.trim()
-        ? 'your to-do list is full (' + E.MAX_TODOS + ' things). tick some off or delete a few.'
-        : 'type a to-do first, then press add.');
-      return;
-    }
-    todoInput.value = '';
-    save();
-    renderTodos();
-    $('planNote').textContent = 'added. press a box when it is done.';
-    todoInput.focus();
-  });
-
-  $('todoList').addEventListener('change', function (ev) {
-    var t = ev.target;
-    if (t && t.hasAttribute && t.hasAttribute('data-todo-toggle')) {
-      E.toggleTodo(sandbox, t.getAttribute('data-todo-toggle'));
-      save();
-      renderTodos();
-      $('planNote').textContent = 'saved';
-    }
-  });
-
-  $('todoList').addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('button[data-todo-del]') : null;
-    if (!b) return;
-    E.deleteTodo(sandbox, b.getAttribute('data-todo-del'));
-    save();
-    renderTodos();
-    $('planNote').textContent = 'saved';
-  });
-
-  function renderTodos() {
-    var ul = $('todoList');
-    ul.innerHTML = '';
-    var todos = sandbox.planner.todos;
-    if (!todos.length) {
-      var empty = document.createElement('li');
-      empty.className = 'todo-empty';
-      empty.textContent = 'nothing on the list yet. what is the first thing you need to build?';
-      ul.appendChild(empty);
-      return;
-    }
-    todos.forEach(function (t) {
-      var li = document.createElement('li');
-      li.className = 'todo-item' + (t.done ? ' todo--done' : '');
-      var label = document.createElement('label');
-      label.className = 'todo-label';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = t.done;
-      cb.setAttribute('data-todo-toggle', t.id);
-      var span = document.createElement('span');
-      span.textContent = t.text;
-      label.appendChild(cb);
-      label.appendChild(span);
-      var del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'btn btn--tiny btn--quiet todo-del';
-      del.setAttribute('data-todo-del', t.id);
-      del.setAttribute('aria-label', 'delete to-do: ' + t.text);
-      del.title = 'delete this to-do';
-      del.innerHTML = ICON.x;
-      li.appendChild(label);
-      li.appendChild(del);
-      ul.appendChild(li);
-    });
-  }
-
   /* ---------- boot ---------- */
 
   renderPages();
   renderTemplates();
   editor.value = current() ? current().code : '';
+  history.reset(editor.value);
+  updateHistoryButtons();
   updatePreview();
-  planTitleInput.value = sandbox.planner.title;
-  planGoalInput.value = sandbox.planner.goal;
-  renderTodos();
   save();
   saveNote.textContent = 'saved on this device';
 })();
