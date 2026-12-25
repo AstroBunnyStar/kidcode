@@ -7,6 +7,7 @@
 <meta name="description" content="kidcode is a friendly, hands-on learn-to-code zine for kids. read a tiny lesson, type real code, see it happen. made by lunamix_ (astrobunnystar).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1a1e'/%3E%3Cpath d='M11.5 2.5a6 6 0 1 0 2.6 9.6 4.9 4.9 0 0 1-2.6-9.6z' fill='%23c9c3f2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 
@@ -21,7 +22,7 @@
   </nav>
 </header>
 
-<main class="wrap">
+<main class="wrap home-main">
 
   <section class="hero">
     <div class="hero-copy">
@@ -30,7 +31,7 @@
       <p class="lede">learn to code by poking at a real web page. read a tiny lesson, type real code, watch it happen right next to you. no accounts, no installs, no grown-ups needed.</p>
       <div class="hero-actions">
         <a class="btn btn--go btn--big" id="startBtn" href="lesson.html?id=what-is-html">start lesson 1 -></a>
-        <a class="btn btn--quiet" href="sandbox.html">i just wanna mess around</a>
+        <a class="hero-alt" href="sandbox.html">or just mess around in my own site -></a>
       </div>
     </div>
 
@@ -65,14 +66,14 @@
       <p class="progress-count" id="progressCount">0 of 11 done</p>
     </div>
     <div class="pips" id="pips" role="img" aria-label="lesson progress"></div>
-    <p class="fine" id="progressNote">your lesson progress lives in this browser only. no account, no cloud, no spy stuff. <strong>start over clears lesson progress only</strong>, your own site pages and planner in the sandbox stay right where they are.</p>
+    <p class="fine" id="progressNote">your progress stays in this browser only. <strong>start over clears lessons only.</strong> your own site pages and planner stay put.</p>
     <p style="margin:0.8rem 0 0"><button class="btn btn--tiny btn--quiet" id="resetProgress" type="button">start over (lessons only)</button></p>
   </section>
 
   <section id="map" aria-labelledby="map-title">
     <div class="sec-head">
       <h2 id="map-title" class="eyebrow map-title" style="margin-bottom:0;padding-bottom:0.45rem">the map</h2>
-      <p class="sec-note">lessons open one at a time. finish one and the next pops open. the little badges show where the site adapted to you.</p>
+      <p class="sec-note">start with the gold card that says <strong>you are here</strong>. finish it and the next one opens.</p>
     </div>
     <div class="map-grid" id="mapGrid"></div>
     <noscript><p class="nojs">the map needs javascript to open the lessons. turn it on, then reload this page.</p></noscript>
