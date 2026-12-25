@@ -1,5 +1,5 @@
-/* kidcode extra: my pages, planner and tidy check.
-   loaded by sandbox.html and lesson.html after style.css. */
+/* kidcode extra: my pages, planner, tidy check, and the focus + phone rules.
+   loaded by all three pages after style.css. */
 
 /* ---------- my pages, planner, tidy check ---------- */
 
@@ -81,4 +81,69 @@ textarea.text-input { resize: vertical; line-height: 1.45; }
   .page-tab-name { max-width: 10.5rem; }
   .tidybox { padding: 1rem 0.95rem; }
   .tidy-list li { grid-template-columns: 1.3rem minmax(0, 1fr); }
+}
+
+/* ---------- focus: one clear next step, big fingers, phones ---------- */
+
+/* one-line how-to at the top of a lesson or the sandbox */
+.howto {
+  margin: 0 0 1.2rem;
+  padding: 0.65rem 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--paper-light);
+  border: 2px dashed var(--ink);
+  border-radius: var(--crooked-sm);
+}
+.howto .star { margin-right: 0.35rem; }
+
+/* dim the secondary skip link so the main job stands out */
+.lesson-tools .tiny-link { color: var(--muted); font-size: 0.76rem; }
+
+/* the quiet second link in the hero, not a big button */
+.hero-alt { font-family: var(--mono); font-size: 0.82rem; align-self: center; }
+
+/* the one big next-step button, pinned to the bottom on small screens */
+.actionbar { display: none; }
+
+@media (max-width: 62rem) {
+  .actionbar {
+    display: flex; justify-content: center;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    padding: 0.55rem 0.9rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+    box-shadow: 0 -4px 0 rgba(26, 26, 30, 0.08);
+  }
+  .actionbar .btn { flex: 1 1 auto; max-width: 34rem; }
+  /* the pinned bar holds the one big run button, so the in-page copy steps aside */
+  #runBtn { display: none; }
+  .foot { padding-bottom: 6rem; }
+  .howto { font-size: 0.82rem; }
+  /* home on a phone: the next lesson on the map comes before the bunny card */
+  .home-main { display: flex; flex-direction: column; }
+  .home-main > .hero { display: contents; }
+  .home-main .hero-copy { order: 1; }
+  .home-main .progress-card { order: 2; }
+  .home-main #map { order: 3; }
+  .home-main .hero-note { order: 4; }
+  .home-main .hero-note .sign { text-align: left; }
+}
+
+@media (max-width: 44rem) {
+  /* finger-sized targets everywhere */
+  .btn--tiny { min-height: 44px; padding: 0.4rem 0.8rem; font-size: 0.82rem; }
+  .nav { gap: 0.1rem 0.85rem; }
+  .nav a { display: inline-block; padding: 0.75rem 0.15rem; }
+  .crumbs a, .tiny-link, .again a { display: inline-block; padding: 0.65rem 0.15rem; }
+  .foot a { display: inline-block; padding: 0.5rem 0.1rem; }
+  .hero-alt { display: inline-block; padding: 0.6rem 0.1rem; }
+  .jump summary { padding: 0.35rem 0; }
+  .fine { font-size: 0.82rem; }
+  .badge { font-size: 0.72rem; }
+  .page-tab-name, .page-tab-ic { min-height: 44px; }
+  .todo-del { min-height: 40px; min-width: 40px; }
+  .progress-count { font-size: 0.9rem; }
 }
