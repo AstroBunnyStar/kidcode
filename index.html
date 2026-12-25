@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kidcode: learn to code and make your own web pages</title>
+<meta name="description" content="kidcode is a friendly, hands-on learn-to-code zine for kids. read a tiny lesson, type real code, see it happen. made by lunamix_ (astrobunnystar).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1a1e'/%3E%3Cpath d='M11.5 2.5a6 6 0 1 0 2.6 9.6 4.9 4.9 0 0 1-2.6-9.6z' fill='%23c9c3f2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#map">skip to the lessons</a>
+
+<header class="topbar wrap">
+  <a class="brand" href="index.html">kidcode<span class="cursor" aria-hidden="true">_</span></a>
+  <nav class="nav" aria-label="pages">
+    <a href="#map" aria-current="page">the map</a>
+    <a href="sandbox.html">my own site</a>
+    <a href="https://github.com/AstroBunnyStar/kidcode">github ↗</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="path">astrobunnystar.github.io/kidcode <span class="star" aria-hidden="true">*</span></p>
+      <h1 class="mast">kidcode<span class="cursor" aria-hidden="true">_</span></h1>
+      <p class="lede">learn to code by poking at a real web page. read a tiny lesson, type real code, watch it happen right next to you. no accounts, no installs, no grown-ups needed.</p>
+      <div class="hero-actions">
+        <a class="btn btn--go btn--big" id="startBtn" href="lesson.html?id=what-is-html">start lesson 1 →</a>
+        <a class="btn btn--quiet" href="sandbox.html">i just wanna mess around</a>
+      </div>
+    </div>
+
+    <aside class="hero-note card tilt-r">
+      <span class="tape tape--star" aria-hidden="true"></span>
+      <svg class="moon-bunny" viewBox="0 0 230 130" role="img" aria-label="a bunny sitting on a crescent moon with little stars around">
+        <path class="spark" d="M22 30 l3.2 8.8 8.8 3.2 -8.8 3.2 -3.2 8.8 -3.2 -8.8 -8.8 -3.2 8.8 -3.2z"/>
+        <path class="spark" d="M206 22 l2.6 7 7 2.6 -7 2.6 -2.6 7 -2.6 -7 -7 -2.6 7 -2.6z"/>
+        <path class="spark" d="M34 94 l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2 -5.8 -5.8 -2.2 5.8 -2.2z"/>
+        <circle class="moon" cx="138" cy="66" r="46"/>
+        <circle class="bite" cx="160" cy="50" r="37"/>
+        <g>
+          <ellipse class="bunny-body" cx="76" cy="95" rx="25" ry="21"/>
+          <ellipse class="bunny-ear" cx="60" cy="52" rx="7.5" ry="24" transform="rotate(-14 60 52)"/>
+          <ellipse class="bunny-ear" cx="86" cy="48" rx="7.5" ry="26" transform="rotate(8 86 48)"/>
+          <ellipse class="bunny-ear-in" cx="60" cy="53" rx="3" ry="15" transform="rotate(-14 60 53)"/>
+          <ellipse class="bunny-ear-in" cx="86" cy="50" rx="3" ry="16" transform="rotate(8 86 50)"/>
+          <circle class="ink-fill" cx="67" cy="92" r="2.6"/>
+          <circle class="ink-fill" cx="85" cy="92" r="2.6"/>
+          <path class="line" d="M72 100q4 4.5 8 0"/>
+        </g>
+      </svg>
+      <p>hi, i'm lunamix_. i build weird things in browser tabs for fun. this one teaches you how to build them too. nine tiny lessons, one live editor, zero homework vibes.</p>
+      <p class="sign">- lunamix_ <span class="star" aria-hidden="true">✦</span></p>
+    </aside>
+  </section>
+
+  <section class="progress-card card" aria-labelledby="progress-title">
+    <span class="tape" aria-hidden="true"></span>
+    <div class="progress-head">
+      <h2 id="progress-title" class="eyebrow" style="margin-bottom:0">your progress</h2>
+      <p class="progress-count" id="progressCount">0 of 9 done</p>
+    </div>
+    <div class="pips" id="pips" role="img" aria-label="lesson progress"></div>
+    <p class="fine" id="progressNote">your progress lives in this browser only. no account, no cloud, no spy stuff.</p>
+    <p style="margin:0.8rem 0 0"><button class="btn btn--tiny btn--quiet" id="resetProgress" type="button">start over</button></p>
+  </section>
+
+  <section id="map" aria-labelledby="map-title">
+    <div class="sec-head">
+      <h2 id="map-title" class="eyebrow map-title" style="margin-bottom:0;padding-bottom:0.45rem">the map</h2>
+      <p class="sec-note">lessons open one at a time. finish one and the next pops open. the little badges show where the site adapted to you.</p>
+    </div>
+    <div class="map-grid" id="mapGrid"></div>
+    <noscript><p class="nojs">the map needs javascript to open the lessons. turn it on, then reload this page.</p></noscript>
+
+    <details class="jump" id="jumpBox">
+      <summary>i already know some of this. let me jump ahead →</summary>
+      <p>no shame. pick the lesson you want to start at. the ones before it get marked "jumped past", and you can always come back for them.</p>
+      <div class="jump-row" id="jumpRow"></div>
+    </details>
+
+    <section class="sandbox-teaser card tilt-l" aria-labelledby="sb-title">
+      <span class="tape tape--lilac" aria-hidden="true"></span>
+      <div>
+        <h2 id="sb-title">done learning for today? go freestyle.</h2>
+        <p>"my own site" is a blank page with a live preview. pick a starter (fan page, pet page, game page), break it, fix it, then download it as a real <code>.html</code> file.</p>
+      </div>
+      <a class="btn btn--moon" href="sandbox.html">open my own site →</a>
+    </section>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p class="made">made by <strong>lunamix_</strong> (astrobunnystar). go make something weird. <span class="star" aria-hidden="true">✦</span></p>
+  <p class="colophon"><a href="https://astrobunnystar.github.io/">portfolio</a> <span class="dot">·</span> <a href="https://github.com/AstroBunnyStar/kidcode">source on github</a> <span class="dot">·</span> no trackers, no accounts, no backend. everything stays on your device.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lessons.js"></script>
+<script src="engine.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
