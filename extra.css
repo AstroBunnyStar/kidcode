@@ -1,0 +1,75 @@
+/* kidcode extra: my pages, planner and tidy check.
+   loaded by sandbox.html and lesson.html after style.css. */
+
+/* ---------- my pages, planner, tidy check ---------- */
+
+.pages { margin-bottom: 1.6rem; }
+.pages-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; }
+.pages-head .tpl-title { margin: 0 0 0.6rem; }
+.page-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.2rem 0 0.8rem; }
+.page-tab {
+  display: inline-flex; align-items: stretch;
+  border: 2px solid var(--ink); border-radius: var(--crooked-sm);
+  background: var(--paper-light); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.page-tab--active { background: var(--star); }
+.page-tab-name {
+  font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--ink);
+  background: transparent; border: 0; padding: 0.4rem 0.7rem; min-height: 40px; cursor: pointer;
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.page-tab-name:hover, .page-tab-name:focus-visible { background: var(--lilac-soft); }
+.page-tab--active .page-tab-name:hover, .page-tab--active .page-tab-name:focus-visible { background: #ffd23f; }
+.page-tab-ic {
+  font-family: var(--mono); font-size: 0.8rem; line-height: 1; color: var(--ink);
+  background: transparent; border: 0; border-left: 2px dashed var(--ink);
+  padding: 0 0.55rem; min-height: 40px; cursor: pointer;
+}
+.page-tab-ic:hover, .page-tab-ic:focus-visible { background: var(--lilac); }
+.page-tab-del:hover, .page-tab-del:focus-visible { background: var(--nudge-bg); }
+.new-page { display: flex; flex-wrap: wrap; gap: 0.5rem 0.7rem; align-items: center; margin: 0 0 0.5rem; }
+
+.text-input {
+  font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: var(--paper-light); border: 2px solid var(--ink); border-radius: var(--crooked-sm);
+  padding: 0.45rem 0.65rem; min-height: 40px; width: 100%; max-width: 26rem;
+}
+.text-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+textarea.text-input { resize: vertical; line-height: 1.45; }
+.new-page .text-input { flex: 1 1 14rem; }
+
+.planner { margin-top: 1.8rem; padding-top: 1.6rem; background: var(--lilac-soft); }
+.plan-grid { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; max-width: 34rem; }
+.plan-label { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.todo-add { display: flex; flex-wrap: wrap; gap: 0.5rem 0.7rem; align-items: center; max-width: 34rem; }
+.todo-add .text-input { flex: 1 1 14rem; }
+.todo-list { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.45rem; max-width: 34rem; }
+.todo-list li {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.65rem;
+  background: var(--paper-light); border: 2px dashed var(--ink); border-radius: var(--crooked-sm);
+}
+.todo-list li.todo-empty { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); border-style: dotted; }
+.todo-label { flex: 1; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; overflow-wrap: anywhere; }
+.todo-label input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex: none; }
+.todo--done .todo-label span { text-decoration: line-through; color: var(--muted); }
+.todo-del { flex: none; min-height: 32px; padding: 0.1rem 0.5rem; box-shadow: none; }
+
+.tidybox {
+  margin-top: 1.2rem; padding: 1.15rem 1.3rem;
+  background: var(--paper-light); border: 2px dashed var(--ink); border-radius: var(--crooked);
+}
+.tidybox .eyebrow { margin-bottom: 0.5rem; }
+.tidy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; max-width: 48rem; }
+.tidy-list li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.15rem; font-size: 0.96rem; overflow-wrap: anywhere; }
+.tidy-list li::before { content: "\25B8"; font-family: var(--mono); font-weight: 700; color: var(--nudge); }
+.tidy-list li.tidy-ok { color: #173f2a; }
+.tidy-list li.tidy-ok::before { content: "\2713"; color: var(--good); }
+.tidybox .fine { margin: 0.7rem 0 0; }
+
+@media (max-width: 44rem) {
+  .planner { padding: 1.5rem 1.05rem 1.15rem; }
+  .page-tab-name { max-width: 10.5rem; }
+  .tidybox { padding: 1rem 0.95rem; }
+  .tidy-list li { grid-template-columns: 1.3rem minmax(0, 1fr); }
+}
