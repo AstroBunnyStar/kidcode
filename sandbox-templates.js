@@ -1,12 +1,12 @@
 /* starter templates for "my own site". each one is a complete html file on purpose,
-   so what you download is exactly what you see in the preview. */
+   so what you download is exactly what you see in the preview.
+   the picker icon for each one lives in sandbox.js (by id), not here. */
 
 window.KIDCODE_TEMPLATES = [
 
   {
     id: 'fan',
     name: 'fan page',
-    emoji: '✦',
     about: 'a shrine to the thing you love',
     html: `<!doctype html>
 <html lang="en">
@@ -86,7 +86,6 @@ window.KIDCODE_TEMPLATES = [
   {
     id: 'pet',
     name: 'pet page',
-    emoji: '🐾',
     about: 'a profile for your pet (or a fake one)',
     html: `<!doctype html>
 <html lang="en">
@@ -163,7 +162,6 @@ window.KIDCODE_TEMPLATES = [
   {
     id: 'game',
     name: 'game page',
-    emoji: '🎮',
     about: 'catch the star. a tiny game with a score',
     html: `<!doctype html>
 <html lang="en">
@@ -248,7 +246,6 @@ window.KIDCODE_TEMPLATES = [
   {
     id: 'blank',
     name: 'blank page',
-    emoji: '▢',
     about: 'a clean slate. just you and the code',
     html: `<!doctype html>
 <html lang="en">
