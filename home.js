@@ -154,9 +154,9 @@
     renderMap(start);
   }
 
-  /* start over clears lesson progress only. the sandbox save (pages + planner) lives under its own key and is never touched. */
+  /* start over clears lesson progress only. the sandbox save (their own pages) lives under its own key and is never touched. */
   $('resetProgress').addEventListener('click', function () {
-    var ok = window.confirm('start over? this clears lesson progress only. your own site pages and planner in the sandbox stay right where they are.');
+    var ok = window.confirm('start over? this clears lesson progress only. your own site pages in the sandbox stay right where they are.');
     if (!ok) return;
     progress = E.resetProgressIn(storage, IDS);
     renderAll();
