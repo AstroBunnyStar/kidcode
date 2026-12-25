@@ -14,6 +14,17 @@
 
   function $(id) { return document.getElementById(id); }
 
+  /* small inline svg icons. no font is needed, so they render on every device. */
+  var ICON = {
+    pencil: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M2.6 13.4l.9-3.5L10.9 2.5l2.6 2.6-7.4 7.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.4 4l2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    x: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M3.8 3.8l8.4 8.4M12.2 3.8l-8.4 8.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    fan: '<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 1.6l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.2 4.1 13.4l.9-4.3-3.2-3 4.3-.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    pet: '<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="4.6" cy="6.4" r="1.5" fill="currentColor"/><circle cx="8" cy="4.6" r="1.5" fill="currentColor"/><circle cx="11.4" cy="6.4" r="1.5" fill="currentColor"/><path d="M8 8c-2.3 0-3.9 1.7-3.9 3.3 0 1.1 1 1.8 2 1.8 .9 0 1.3-.5 1.9-.5s1 .5 1.9.5c1 0 2-.7 2-1.8C11.9 9.7 10.3 8 8 8z" fill="currentColor"/></svg>',
+    game: '<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><rect x="1.4" y="4.2" width="13.2" height="7.6" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h2.4M6.2 6.8v2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.6" cy="7.2" r="0.9" fill="currentColor"/><circle cx="11.8" cy="8.8" r="0.9" fill="currentColor"/></svg>',
+    blank: '<svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3.6 1.8h6l2.8 2.8v9.6H3.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 1.8V4.7h2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+  };
+  var TPL_ICONS = { fan: ICON.fan, pet: ICON.pet, game: ICON.game, blank: ICON.blank };
+
   function tplById(id) {
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === id) return TEMPLATES[i];
     return TEMPLATES[0];
@@ -95,7 +106,7 @@
       ren.setAttribute('data-page-rename', p.id);
       ren.setAttribute('aria-label', 'rename page: ' + p.name);
       ren.title = 'rename this page';
-      ren.textContent = '✎';
+      ren.innerHTML = ICON.pencil;
 
       var del = document.createElement('button');
       del.type = 'button';
@@ -103,7 +114,7 @@
       del.setAttribute('data-page-del', p.id);
       del.setAttribute('aria-label', 'delete page: ' + p.name);
       del.title = 'delete this page';
-      del.textContent = '✕';
+      del.innerHTML = ICON.x;
 
       tab.appendChild(name);
       tab.appendChild(ren);
@@ -119,7 +130,7 @@
     sandbox.activeId = id;
     save();
     showActive();
-    saveNote.textContent = 'saved ✓';
+    saveNote.textContent = 'saved';
     var p = current();
     flash('opened "' + p.name + '".');
     editor.scrollTop = 0;
@@ -141,7 +152,7 @@
     }
     save();
     showActive();
-    saveNote.textContent = 'saved ✓';
+    saveNote.textContent = 'saved';
     flash('deleted "' + p.name + '". the other pages are safe.');
   }
 
@@ -178,7 +189,7 @@
     input.value = '';
     save();
     showActive();
-    saveNote.textContent = 'saved ✓';
+    saveNote.textContent = 'saved';
     flash('new page "' + page.name + '". give it a starter or write your own.');
     editor.focus();
   });
@@ -199,7 +210,7 @@
       var em = document.createElement('span');
       em.className = 'tpl-emoji';
       em.setAttribute('aria-hidden', 'true');
-      em.textContent = t.emoji;
+      em.innerHTML = TPL_ICONS[t.id] || ICON.blank;
       var name = document.createElement('strong');
       name.textContent = t.name;
       var about = document.createElement('span');
@@ -226,7 +237,7 @@
     save();
     updatePreview();
     renderTemplates();
-    saveNote.textContent = 'saved ✓';
+    saveNote.textContent = 'saved';
     flash('loaded the ' + t.name + ' starter into "' + p.name + '". make it yours.');
     editor.scrollTop = 0;
   }
@@ -250,7 +261,7 @@
       var p = current();
       if (p) p.code = editor.value;
       save();
-      saveNote.textContent = 'saved ✓';
+      saveNote.textContent = 'saved';
     }, 320);
   });
 
@@ -279,7 +290,7 @@
 
   $('runBtn').addEventListener('click', function () {
     runNow();
-    saveNote.textContent = 'saved ✓';
+    saveNote.textContent = 'saved';
     flash('preview refreshed. looking good.');
   });
 
@@ -311,7 +322,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    flash('downloaded ' + fname + '. it is all yours. ✓');
+    flash('downloaded ' + fname + '. it is all yours.');
     return html.length;
   }
 
@@ -330,12 +341,12 @@
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(ta);
-      flash(ok ? 'copied. paste it anywhere. ✓' : 'copy did not work in this browser. no worries: select the code in the editor and copy it by hand.');
+      flash(ok ? 'copied. paste it anywhere.' : 'copy did not work in this browser. no worries: select the code in the editor and copy it by hand.');
       return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        flash('copied. paste it anywhere. ✓');
+        flash('copied. paste it anywhere.');
       }, fallback);
     } else {
       fallback();
@@ -380,7 +391,7 @@
     clearTimeout(planTimer);
     planTimer = setTimeout(function () {
       save();
-      $('planNote').textContent = 'saved ✓';
+      $('planNote').textContent = 'saved';
     }, 300);
   }
 
@@ -415,7 +426,7 @@
       E.toggleTodo(sandbox, t.getAttribute('data-todo-toggle'));
       save();
       renderTodos();
-      $('planNote').textContent = 'saved ✓';
+      $('planNote').textContent = 'saved';
     }
   });
 
@@ -425,7 +436,7 @@
     E.deleteTodo(sandbox, b.getAttribute('data-todo-del'));
     save();
     renderTodos();
-    $('planNote').textContent = 'saved ✓';
+    $('planNote').textContent = 'saved';
   });
 
   function renderTodos() {
@@ -457,7 +468,8 @@
       del.className = 'btn btn--tiny btn--quiet todo-del';
       del.setAttribute('data-todo-del', t.id);
       del.setAttribute('aria-label', 'delete to-do: ' + t.text);
-      del.textContent = '✕';
+      del.title = 'delete this to-do';
+      del.innerHTML = ICON.x;
       li.appendChild(label);
       li.appendChild(del);
       ul.appendChild(li);
@@ -474,5 +486,5 @@
   planGoalInput.value = sandbox.planner.goal;
   renderTodos();
   save();
-  saveNote.textContent = 'saved on this device ✓';
+  saveNote.textContent = 'saved on this device';
 })();
