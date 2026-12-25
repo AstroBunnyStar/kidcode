@@ -1,7 +1,7 @@
 /* kidcode lessons. one big list, in order.
    to add a lesson: copy one of these objects, change the fields, drop it at the end of the list.
    the home map and the lesson page read everything from here.
-   checks live in checks.js and are looked up by name (or you can put a function right on the lesson). */
+   checks live in checks.js / checks-extra.js and are looked up by name (or you can put a function right on the lesson). */
 
 (function (root) {
   'use strict';
@@ -383,11 +383,124 @@
 
     /* 9 */
     {
+      id: 'tidy-code',
+      title: 'keep it tidy: names, comments, sections',
+      blurb: 'clear names, little notes, one place for repeated styles. messy code gets scary fast. tidy code stays friendly.',
+      read: [
+        'code grows fast. a page that made sense last week turns into a wall of tags. the fix is small habits, not magic.',
+        'give things clear names. <code>id="score"</code> tells you it is the score. <code>id="a1"</code> tells you nothing. future you will say thanks.',
+        'add comments. <code>&lt;!-- this is a note --&gt;</code> in html, and <code>/* this is a note */</code> in css. the browser skips them. humans read them.',
+        'keep the page in sections: the style in one place, then the page from top to bottom, then the script at the end. and if the same style shows up three times, pull it into one css class.'
+      ],
+      example: '<style>\n  /* box styles */\n  .box { background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e; }\n</style>\n\n<!-- the wall -->\n<h1>my sticker wall</h1>\n<p class="box">star sticker</p>\n<p class="box">moon sticker</p>',
+      task: 'this sticker page is messy. the same long <code>style="..."</code> is copied onto every sticker, and nothing has a comment. tidy it: (1) add one html comment and one css comment, (2) give the stickers one shared class in <code>&lt;style&gt;</code> (like <code>.sticker { ... }</code>) and put <code>class="sticker"</code> on each <code>&lt;p&gt;</code>, (3) delete the repeated <code>style="..."</code> copies from the tags.',
+      starter: `<style>
+p { font-family: Georgia, serif; }
+</style>
+
+<h1>my sticker wall</h1>
+
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">star sticker</p>
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">moon sticker</p>
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">frog sticker</p>`,
+      steps: [
+        'in <style>, add a comment like /* sticker styles */, then a rule: .sticker { background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e; }',
+        'on each <p>, replace the whole style="..." with class="sticker". yes, all three.',
+        'add one html comment, like <!-- the sticker wall -->, above the heading.',
+        'keep the heading and the three stickers. press run it.'
+      ],
+      hints: [
+        'a css comment goes inside <style>, between /* and */. an html comment looks like <!-- a note -->.',
+        'a class rule starts with a dot: .sticker { ... }. no dot, no class.',
+        'each tag should become <p class="sticker">star sticker</p>. no style="..." left on it.',
+        'your <style> could be: /* sticker styles */ then .sticker { background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e; }. then change all three <p> tags to <p class="sticker"> and add <!-- the sticker wall --> above the h1.'
+      ],
+      tidy: true,
+      checks: 'checksTidyCode',
+      easier: {
+        task: 'the class is already written in <code>&lt;style&gt;</code>. put <code>class="sticker"</code> on each of the three <code>&lt;p&gt;</code> tags, and delete the long <code>style="..."</code> from each one.',
+        starter: `<style>
+  /* sticker styles */
+  .sticker {
+    background: #c9c3f2;
+    padding: 10px;
+    border: 2px solid #1a1a1e;
+  }
+</style>
+
+<h1>my sticker wall</h1>
+
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">star sticker</p>
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">moon sticker</p>
+<p style="background: #c9c3f2; padding: 10px; border: 2px solid #1a1a1e;">frog sticker</p>`,
+        checks: 'checksTidyCodeEasy'
+      },
+      bonus: {
+        task: 'add a comment at the very top of the page, before everything else, that says what the whole page is. that is the first thing future you will read.',
+        check: 'bonusTidyCode'
+      }
+    },
+
+    /* 10 */
+    {
+      id: 'plan-first',
+      title: 'plan first, then build',
+      blurb: 'four tiny questions before you build: what it is, who it is for, what it needs, what comes first.',
+      read: [
+        'big projects are just lots of small bits. the trick is knowing which small bit comes first.',
+        'before you build, write a tiny plan with four lines: <strong>what it is</strong>, <strong>who it is for</strong>, <strong>what it needs</strong>, and <strong>build first</strong>.',
+        'a plan is not a promise. it is a map. you can change it any time, and crossing things off feels great.',
+        'the planner panel in <a href="sandbox.html">my own site</a> asks the same questions and has a to-do list. tick things off as you go. and keep the plan at the top of your file as an html comment, so you always know what you meant to do.'
+      ],
+      example: '<!-- my plan\n  what it is: a page about my cat\n  who it is for: my family\n  what it needs: a photo, three facts, a button that says hi\n  build first: the heading and one fact\n-->\n\n<h1>biscuit the cat</h1>\n<p>she sleeps 19 hours a day.</p>',
+      task: 'fill in all four lines of the plan at the top (replace the <code>...</code> with your own words). then start building the first thing on your list. change the heading to the name of your thing, add at least one <code>&lt;p&gt;</code>, and add one more thing: a list, a link, a button, or a picture.',
+      starter: `<!-- my plan
+  what it is: ...
+  who it is for: ...
+  what it needs: ...
+  build first: ...
+-->
+
+<h1>my project</h1>`,
+      steps: [
+        'edit the comment at the top. replace each ... with real words. one line at a time.',
+        'what it is: a page about a thing you like. who it is for: you, or your friends.',
+        'what it needs: two or three things, like a list, a picture, a button. build first: the smallest one.',
+        'change the heading to your thing, add <p>your first sentence</p>, then add a list (<ul><li>...</li><li>...</li></ul>) or a link or a button or an <img>. press run it.'
+      ],
+      hints: [
+        'the four "..." in the comment are placeholders. replace them with your own words.',
+        'nobody is grading the plan. "what it is: a page about frogs" is a great answer.',
+        'change <h1>my project</h1> to your own title, and add <p>my first paragraph</p> under it.',
+        'add a list under your paragraph: <ul><li>first thing</li><li>second thing</li></ul>. or a link: <a href="https://example.com">frogs</a>. or a button: <button>press</button>.'
+      ],
+      tidy: true,
+      checks: 'checksPlanFirst',
+      easier: {
+        task: 'fill in two lines of the plan: <strong>what it is</strong> and <strong>build first</strong>. then change the heading to the name of your thing and add one <code>&lt;p&gt;</code> with a sentence. that is the whole easy task.',
+        starter: `<!-- my plan
+  what it is: ...
+  who it is for: ...
+  what it needs: ...
+  build first: ...
+-->
+
+<h1>my project</h1>`,
+        checks: 'checksPlanFirstEasy'
+      },
+      bonus: {
+        task: 'put your to-do list on the page: add a <code>&lt;ul&gt;</code> with at least two <code>&lt;li&gt;</code> items, and wrap one finished thing in <code>&lt;s&gt;...&lt;/s&gt;</code> to cross it out.',
+        check: 'bonusPlanFirst'
+      }
+    },
+
+    /* 11 */
+    {
       id: 'build-your-own',
       title: 'build your own site',
       blurb: 'your turn. one whole page about anything you love. then take it to "my own site" and keep going.',
       read: [
-        'you know enough to build a real page now. headings, paragraphs, lists, links, pictures, css, and a sprinkle of javascript. that is most of the internet.',
+        'you know enough to build a real page now. headings, paragraphs, lists, links, pictures, css, a sprinkle of javascript, and how to keep it all tidy. that is most of the internet.',
         'your turn: pick something you love. a game, a pet, a snack, a band, a weird fact. make a page about it.',
         'make it yours. ugly is fine. unfinished is fine. boring is not allowed.',
         'when you are done here, head to <a href="sandbox.html">my own site</a> to keep building and download the page as a real <code>.html</code> file.'
@@ -417,7 +530,8 @@
         'a list looks like <ul><li>one</li><li>two</li></ul>. a picture looks like <img src="https://picsum.photos/200/150" alt="a nice photo">.',
         'no idea for a topic? make a page about the moon. or your shoes. or why cereal is soup.'
       ],
-      checks: 'checksLesson9',
+      tidy: true,
+      checks: 'checksBuildYourOwn',
       easier: {
         task: 'keep it small. your page needs: an <code>&lt;h1&gt;</code> heading, two <code>&lt;p&gt;</code> paragraphs, a list with two things or a real link, and at least one css rule in <code>&lt;style&gt;</code>. no picture needed in easy mode.',
         starter: `<style>
@@ -427,11 +541,11 @@
 <h1>my page about...</h1>
 
 <p>write your first paragraph here. what is this page about?</p>`,
-        checks: 'checksLesson9Easy'
+        checks: 'checksBuildYourOwnEasy'
       },
       bonus: {
         task: 'add a button that changes something on the page with javascript. peek back at lesson 8 if you need to. <strong>run it</strong> will check for a click plus a text change.',
-        check: 'bonusLesson9'
+        check: 'bonusBuildYourOwn'
       }
     }
   ];
@@ -440,7 +554,7 @@
 
   var REG = root && root.KidCodeChecks;
   if (!REG && typeof require === 'function') {
-    try { REG = require('./checks.js'); } catch (e) { REG = null; }
+    try { REG = require('./checks.js'); require('./checks-extra.js'); } catch (e) { REG = null; }
   }
   function resolve(ref) {
     if (typeof ref === 'function') return ref;
