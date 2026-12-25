@@ -1,4 +1,4 @@
-/* kidcode checks, part 2: the keep-it-tidy and plan-first lessons.
+/* kidcode checks, part 2: the keep-it-tidy and brainstorm lessons.
    they plug into the same KidCodeChecks registry as checks.js, so load this file after checks.js. */
 
 (function (root) {
@@ -89,82 +89,78 @@
     return /^\s*<!--[\s\S]*?-->/.test(String(code || ''));
   }
 
-  /* ---------- plan first, then build ---------- */
+  /* ---------- brainstorm first, then build ---------- */
 
-  var PLAN_LINES = [
-    { key: 'what it is', re: /what\s+it\s+is[ \t]*:[ \t]*([^\n]*)/i },
-    { key: 'who it is for', re: /who\s+it\s+is\s+for[ \t]*:[ \t]*([^\n]*)/i },
-    { key: 'what it needs', re: /what\s+it\s+needs[ \t]*:[ \t]*([^\n]*)/i },
-    { key: 'build first', re: /build\s+first[ \t]*:[ \t]*([^\n]*)/i }
-  ];
+  var PICK_LINE = /pick[ \t]*:[ \t]*([^\n]*)/i;
+  var FIRST_LINE = /first[ \t]+version[ \t]*:[ \t]*([^\n]*)/i;
 
-  function planState(raw) {
-    var block = firstComment(raw);
-    return PLAN_LINES.map(function (line) {
-      var m = block.match(line.re);
-      var val = m ? m[1].replace(/-->\s*$/, '').trim() : '';
-      return { key: line.key, value: val, filled: realWords(val) };
-    });
+  /* the ideas in the first <ul> on the page. the untouched starter idea does not count. */
+  function brainstormIdeas(html) {
+    var m = html.match(/<ul[^>]*>([\s\S]*?)<\/ul>/i);
+    if (!m) return null;
+    var out = [], re = /<li[^>]*>([\s\S]*?)<\/li>/gi, li;
+    while ((li = re.exec(m[1]))) {
+      var t = reg.textOf(li[1]);
+      if (!t || !realWords(t) || /^my first idea$/i.test(t)) continue;
+      out.push(t);
+    }
+    return out;
   }
 
-  function checksPlanFirst(code, easy) {
+  function checksBrainstorm(code, easy) {
     var raw = String(code || '').replace(/\r\n/g, '\n');
     var html = reg.stripHtmlComments(raw);
     var r = result();
-    var plan = planState(raw);
-    var need = easy ? ['what it is', 'build first'] : ['what it is', 'who it is for', 'what it needs', 'build first'];
-    var missing = plan.filter(function (p) { return need.indexOf(p.key) >= 0 && !p.filled; }).map(function (p) { return p.key; });
-    if (!plan.some(function (p) { return p.filled; })) {
-      r.push(false, 'your plan is still all "...". edit the comment at the top: replace the ... after each label with your own words.');
-    } else if (missing.length) {
-      r.push(false, 'nice start on the plan. still empty: ' + missing.join(', ') + '. fill ' + (missing.length === 1 ? 'that line' : 'those lines') + ' in with your own words.');
+    var need = easy ? 3 : 5;
+
+    /* step 1: lots of ideas, written down fast, no judging */
+    var ideas = brainstormIdeas(html);
+    if (ideas === null) {
+      if (/<ul\b/i.test(html)) r.push(false, 'i found a <ul> but no closing </ul>. close the list so your ideas show up on the page.');
+      else r.push(false, 'no idea list on the page yet. add a <ul> with one <li> per idea, like the starter had.');
+    } else if (ideas.length < need) {
+      var left = need - ideas.length;
+      r.push(false, 'your list has ' + ideas.length + ' idea' + (ideas.length === 1 ? '' : 's') + '. add ' + left + ' more <li> line' + (left === 1 ? '' : 's') + '. silly ideas count. (the starter "my first idea" only counts once you change it.)');
     } else {
-      r.push(true, 'plan filled in: ' + need.join(', ') + '.');
+      r.push(true, ideas.length + ' ideas on the list. that is a real brainstorm. no judging yet.');
     }
 
-    var h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-    if (!h1 || !reg.textOf(h1[1])) r.push(false, 'keep an <h1> heading with words in it. that is the name of your project.');
-    else if (/^my project$/i.test(reg.textOf(h1[1]))) r.push(false, 'change the heading from "my project" to the name of your actual thing.');
-    else r.push(true, 'heading set: "' + reg.textOf(h1[1]).slice(0, 34) + '".');
+    /* step 2: pick a favourite and shrink it to a small first version */
+    var comment = firstComment(raw);
+    var pickM = comment.match(PICK_LINE);
+    var pick = pickM ? pickM[1].replace(/-->\s*$/, '').trim() : '';
+    var firstM = comment.match(FIRST_LINE);
+    var first = firstM ? firstM[1].replace(/-->\s*$/, '').trim() : '';
+    var pickOk = realWords(pick), firstOk = realWords(first);
 
-    var ps = 0, m, re = /<p[^>]*>([\s\S]*?)<\/p>/gi;
-    while ((m = re.exec(html))) { if (reg.textOf(m[1])) ps++; }
-    if (ps < 1) r.push(false, 'now start building. add a <p> with your first sentence under the heading.');
-    else r.push(true, 'first paragraph written. you started.');
-
-    if (easy) return r.done();
-
-    /* one more thing from the plan: a list, a link, a button, or a picture */
-    var liOpen = reg.count(/<li(\s[^>]*)?>/gi, html), liClose = reg.count(/<\/li>/gi, html);
-    var ulOpen = reg.count(/<ul(\s[^>]*)?>/gi, html), ulClose = reg.count(/<\/ul>/gi, html);
-    var listOk = ulOpen > 0 && ulClose > 0 && liOpen >= 2 && liClose > 0;
-    var linkOk = /<a\s[^>]*href\s*=\s*["'][^"']+["'][^>]*>[\s\S]*?<\/a>/i.test(html);
-    var btnOk = /<button\b[^>]*>[\s\S]*?\S[\s\S]*?<\/button>/i.test(html);
-    var imgOk = /<img\b[^>]*\bsrc\s*=\s*["'][^"']+["'][^>]*>/i.test(html);
-    if (listOk) r.push(true, 'a list on the page. that is a real build.');
-    else if (linkOk) r.push(true, 'a working link on the page. nice.');
-    else if (btnOk) r.push(true, 'a button on the page. nice.');
-    else if (imgOk) r.push(true, 'a picture on the page. nice.');
-    else r.push(false, 'add one more thing from your plan: a list (<ul> with two or more <li> items), a link, a button, or a picture.');
+    if (!pickOk && !firstOk) {
+      r.push(false, 'no pick yet. in the comment at the top, type your favourite idea after pick: and the smallest thing you could build today after first version:.');
+    } else if (!pickOk) {
+      r.push(false, 'almost. type your favourite idea after pick: in the comment at the top.');
+    } else if (!easy && !firstOk) {
+      r.push(false, 'you picked "' + pick.slice(0, 30) + '". now shrink it: type the smallest first version after first version: in the comment. like "just the heading and three facts".');
+    } else {
+      r.push(true, easy ? 'you picked "' + pick.slice(0, 30) + '". one idea, chosen on purpose.' : 'you picked "' + pick.slice(0, 30) + '" and shrank it to a first version. that is how big things get built.');
+    }
     return r.done();
   }
-  function checksPlanFirstEasy(code) { return checksPlanFirst(code, true); }
-  function bonusPlanFirst(code) {
+  function checksBrainstormEasy(code) { return checksBrainstorm(code, true); }
+  function bonusBrainstorm(code) {
     var html = reg.stripHtmlComments(code);
+    var ideas = brainstormIdeas(html);
+    if (!ideas || ideas.length < 5) return false;
     var m = html.match(/<ul[^>]*>([\s\S]*?)<\/ul>/i);
-    if (!m) return false;
     var items = m[1].match(/<li[^>]*>[\s\S]*?<\/li>/gi) || [];
-    if (items.length < 2) return false;
-    return /<s[^>]*>\s*[^<\s][^<]*<\/s>/i.test(m[1]);
+    return items.some(function (li) { return /<s[^>]*>\s*[^<\s][^<]*<\/s>/i.test(li); });
   }
 
   /* the old lesson 9 is now lesson 11 (build your own site). keep readable names for that one. */
   reg.checksTidyCode = checksTidyCode;
   reg.checksTidyCodeEasy = checksTidyCodeEasy;
   reg.bonusTidyCode = bonusTidyCode;
-  reg.checksPlanFirst = checksPlanFirst;
-  reg.checksPlanFirstEasy = checksPlanFirstEasy;
-  reg.bonusPlanFirst = bonusPlanFirst;
+  reg.checksBrainstorm = checksBrainstorm;
+  reg.checksBrainstormEasy = checksBrainstormEasy;
+  reg.bonusBrainstorm = bonusBrainstorm;
   reg.checksBuildYourOwn = reg.checksLesson9;
   reg.checksBuildYourOwnEasy = reg.checksLesson9Easy;
   reg.bonusBuildYourOwn = reg.bonusLesson9;
