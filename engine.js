@@ -428,10 +428,10 @@
     var r = progress.lessons[ids[index]], marks = [];
     if (!r) return marks;
     if (r.skipped) marks.push({ kind: 'skip', text: 'jumped past' });
-    if (r.done && r.firstTry && r.bonus === 'done') marks.push({ kind: 'bonus', text: '⭐ bonus done' });
-    else if (r.done && r.firstTry) marks.push({ kind: 'first', text: '⭐ first try' });
-    if (r.usedEasier) marks.push({ kind: 'easy', text: '🌱 easy path' });
-    else if (!r.skipped && (r.hints > 0 || r.tried >= STEPS_AT || r.usedSteps)) marks.push({ kind: 'help', text: '🩹 extra help' });
+    if (r.done && r.firstTry && r.bonus === 'done') marks.push({ kind: 'bonus', text: '* bonus done' });
+    else if (r.done && r.firstTry) marks.push({ kind: 'first', text: '* first try' });
+    if (r.usedEasier) marks.push({ kind: 'easy', text: 'easy path' });
+    else if (!r.skipped && (r.hints > 0 || r.tried >= STEPS_AT || r.usedSteps)) marks.push({ kind: 'help', text: 'extra help' });
     return marks;
   }
 
