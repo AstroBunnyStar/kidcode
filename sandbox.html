@@ -18,13 +18,13 @@
   <nav class="nav" aria-label="pages">
     <a href="index.html#map">the map</a>
     <a href="sandbox.html" aria-current="page">my own site</a>
-    <a href="https://github.com/AstroBunnyStar/kidcode">github ↗</a>
+    <a href="https://github.com/AstroBunnyStar/kidcode">github</a>
   </nav>
 </header>
 
 <main class="wrap wrap--wide">
 
-  <p class="crumbs"><a href="index.html">← home</a> <span class="dot">·</span> <span>sandbox</span></p>
+  <p class="crumbs"><a href="index.html"><- home</a> <span class="dot">·</span> <span>sandbox</span></p>
 
   <header class="lesson-head">
     <h1>my own site<span class="cursor" aria-hidden="true">_</span></h1>
@@ -34,7 +34,7 @@
   <section class="pages" aria-labelledby="pagesTitle">
     <div class="pages-head">
       <h2 id="pagesTitle" class="eyebrow tpl-title">my pages</h2>
-      <span class="fine">each page saves on its own. click a name to switch, ✎ to rename, ✕ to delete.</span>
+      <span class="fine">each page saves on its own. click a name to switch. the pencil renames a page. the x deletes it.</span>
     </div>
     <div class="page-tabs" id="pageTabs" aria-label="my pages"></div>
     <form class="new-page" id="newPageForm">
@@ -55,7 +55,7 @@
       <div class="panel-bar">
         <label class="panel-title" for="editor">your code</label>
         <span class="save-note" id="saveNote" aria-live="polite"></span>
-        <button class="btn btn--tiny" id="resetBtn" type="button" title="put the starter template back on this page">reset ↺</button>
+        <button class="btn btn--tiny" id="resetBtn" type="button" title="put the starter template back on this page">reset</button>
       </div>
       <textarea id="editor" class="editor editor--tall" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editorHelp" title="press esc, then tab, to move out of the editor"></textarea>
       <p class="fine editor-help" id="editorHelp">your page saves in this browser as you type. press <strong>tab</strong> to indent. press <strong>ctrl/cmd + enter</strong> to run.</p>
@@ -70,10 +70,10 @@
   </section>
 
   <div class="actions">
-    <button class="btn btn--go btn--big" id="runBtn" type="button">run it ▶</button>
-    <button class="btn btn--moon" id="downloadBtn" type="button">download this page ↓</button>
+    <button class="btn btn--go btn--big" id="runBtn" type="button">run it<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 1.6l8 4.4-8 4.4z" fill="currentColor"/></svg></button>
+    <button class="btn btn--moon" id="downloadBtn" type="button">download this page<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v7M2.8 6l3.2 3.2L9.2 6M1.8 10.6h8.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="btn" id="copyBtn" type="button">copy the code</button>
-    <button class="btn" id="tidyBtn" type="button" aria-expanded="false" aria-controls="tidyBox">tidy check ✓</button>
+    <button class="btn" id="tidyBtn" type="button" aria-expanded="false" aria-controls="tidyBox">tidy check<svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true" focusable="false"><path d="M1.8 6.6l2.7 2.7 5.7-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="fine" id="actionNote" role="status" aria-live="polite"></span>
   </div>
 
@@ -108,7 +108,7 @@
 </main>
 
 <footer class="wrap wrap--wide foot">
-  <p class="made">made by <strong>lunamix_</strong> (astrobunnystar). go make something weird. <span class="star" aria-hidden="true">✦</span></p>
+  <p class="made">made by <strong>lunamix_</strong> (astrobunnystar). go make something weird. <span class="star" aria-hidden="true">*</span></p>
   <p class="colophon"><a href="https://astrobunnystar.github.io/">portfolio</a> <span class="dot">·</span> <a href="https://github.com/AstroBunnyStar/kidcode">source on github</a> <span class="dot">·</span> no trackers, no accounts, no backend. everything stays on your device.</p>
 </footer>
 
