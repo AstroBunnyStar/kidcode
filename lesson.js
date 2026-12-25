@@ -57,6 +57,8 @@
   var saveNote = $('saveNote');
   var tidyBtn = $('tidyBtn');
   var tidyBox = $('tidyBox');
+  var barBtn = $('barBtn');
+  var barNext = index < LESSONS.length - 1 ? lessonHref(index + 1) : 'sandbox.html';
 
   function save() { E.saveJSON(storage, E.PROGRESS_KEY, progress); }
   function lessonHref(i) { return 'lesson.html?id=' + encodeURIComponent(IDS[i]); }
@@ -349,6 +351,20 @@
     feedback.appendChild(box);
   }
 
+  /* ---------- the big bottom button (phone): run it now, next lesson after you pass ---------- */
+
+  function updateBar() {
+    if (!barBtn) return;
+    if (rec.done) barBtn.innerHTML = (index < LESSONS.length - 1 ? 'next lesson' : 'go to my own site') + MARK_NEXT;
+    else barBtn.innerHTML = 'run it' + MARK_OK;
+  }
+
+  if (barBtn) barBtn.addEventListener('click', function () {
+    if (rec.done) { location.href = barNext; return; }
+    doRun();
+    feedback.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  });
+
   /* ---------- run it ---------- */
 
   function doRun() {
@@ -385,6 +401,7 @@
       renderNudge(res, rec.tried);
     }
     updateAdaptiveUI();
+    updateBar();
   }
 
   /* ---------- actions ---------- */
@@ -506,6 +523,7 @@
   editor.value = (rec.code !== null) ? rec.code : currentStarter();
   updatePreview();
   updateAdaptiveUI();
+  updateBar();
   if (rec.done) {
     lastCheckedCode = editor.value;
     doRun();
