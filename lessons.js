@@ -443,54 +443,54 @@ p { font-family: Georgia, serif; }
 
     /* 10 */
     {
-      id: 'plan-first',
-      title: 'plan first, then build',
-      blurb: 'four tiny questions before you build: what it is, who it is for, what it needs, what comes first.',
+      id: 'brainstorm',
+      title: 'brainstorm first, then build',
+      blurb: 'lots of ideas fast, no judging. then pick your favourite and shrink it to a small first version.',
       read: [
-        'big projects are just lots of small bits. the trick is knowing which small bit comes first.',
-        'before you build, write a tiny plan with four lines: <strong>what it is</strong>, <strong>who it is for</strong>, <strong>what it needs</strong>, and <strong>build first</strong>.',
-        'a plan is not a promise. it is a map. you can change it any time, and crossing things off feels great.',
-        'the planner panel in <a href="sandbox.html">my own site</a> asks the same questions and has a to-do list. tick things off as you go. and keep the plan at the top of your file as an html comment, so you always know what you meant to do.'
+        'every good page starts as a messy pile of ideas. the trick is to get them out of your head fast, before your brain can say "that is silly".',
+        'two rules for a brainstorm: <strong>lots of ideas</strong>, and <strong>write first, judge later</strong>. silly ideas are welcome. one idea per line.',
+        'then pick the ones you like best. a favourite is easier to spot when you can see them all on one page.',
+        'last step: shrink the best idea to the <strong>smallest first version</strong> you could build today. a heading. one fact. one button. you can always add more later.'
       ],
-      example: '<!-- my plan\n  what it is: a page about my cat\n  who it is for: my family\n  what it needs: a photo, three facts, a button that says hi\n  build first: the heading and one fact\n-->\n\n<h1>biscuit the cat</h1>\n<p>she sleeps 19 hours a day.</p>',
-      task: 'fill in all four lines of the plan at the top (replace the <code>...</code> with your own words). then start building the first thing on your list. change the heading to the name of your thing, add at least one <code>&lt;p&gt;</code>, and add one more thing: a list, a link, a button, or a picture.',
-      starter: `<!-- my plan
-  what it is: ...
-  who it is for: ...
-  what it needs: ...
-  build first: ...
--->
+      example: '<!-- pick: a page about my cat\n     first version: just the heading and three facts -->\n\n<h1>idea pile</h1>\n<ul>\n  <li>my cat</li>\n  <li>my left shoe</li>\n  <li>why cereal is soup</li>\n  <li>a page that says hi 100 times</li>\n  <li>the moon, but pink</li>\n</ul>',
+      task: 'brainstorm! add at least five ideas to the <code>&lt;ul&gt;</code> list on the page. one idea per <code>&lt;li&gt;</code>. silly ideas count. then pick your favourite, and in the comment at the top type it after <code>pick:</code>, and the smallest first version you could build today after <code>first version:</code>.',
+      starter: `<!-- pick: ...
+     first version: ... -->
 
-<h1>my project</h1>`,
+<h1>my idea list</h1>
+
+<ul>
+  <li>my first idea</li>
+</ul>`,
       steps: [
-        'edit the comment at the top. replace each ... with real words. one line at a time.',
-        'what it is: a page about a thing you like. who it is for: you, or your friends.',
-        'what it needs: two or three things, like a list, a picture, a button. build first: the smallest one.',
-        'change the heading to your thing, add <p>your first sentence</p>, then add a list (<ul><li>...</li><li>...</li></ul>) or a link or a button or an <img>. press run it.'
+        'in the list, change "my first idea" to a real idea. then copy that <li> line and change the words. get to five ideas fast.',
+        'stuck? ideas can be: a page about your pet, a page about a snack, five weird facts, a joke, a game where you click a button.',
+        'in the comment at the top, type your favourite idea after pick:. it does not have to be a good one, just one you like.',
+        'after first version:, type the smallest thing that still feels like that idea. like: just the heading and three facts. press run it.'
       ],
       hints: [
-        'the four "..." in the comment are placeholders. replace them with your own words.',
-        'nobody is grading the plan. "what it is: a page about frogs" is a great answer.',
-        'change <h1>my project</h1> to your own title, and add <p>my first paragraph</p> under it.',
-        'add a list under your paragraph: <ul><li>first thing</li><li>second thing</li></ul>. or a link: <a href="https://example.com">frogs</a>. or a button: <button>press</button>.'
+        'the <li> lines are your idea list. to add an idea, add one more <li>your idea</li> inside the <ul>.',
+        'silly ideas are allowed. "a website for my left shoe" is a great idea. write five fast and do not judge them yet.',
+        'pick one idea and type it after pick: in the comment. then type the smallest first version after first version:.',
+        'a finished example: <!-- pick: frog facts\n first version: a heading and three facts -->.'
       ],
       tidy: true,
-      checks: 'checksPlanFirst',
+      checks: 'checksBrainstorm',
       easier: {
-        task: 'fill in two lines of the plan: <strong>what it is</strong> and <strong>build first</strong>. then change the heading to the name of your thing and add one <code>&lt;p&gt;</code> with a sentence. that is the whole easy task.',
-        starter: `<!-- my plan
-  what it is: ...
-  who it is for: ...
-  what it needs: ...
-  build first: ...
--->
+        task: 'add three ideas to the <code>&lt;ul&gt;</code> list (change "my first idea" and add two more). then pick one in the comment at the top: fill in <code>pick:</code>. that is the whole easy task.',
+        starter: `<!-- pick: ...
+     first version: ... -->
 
-<h1>my project</h1>`,
-        checks: 'checksPlanFirstEasy'
+<h1>my idea list</h1>
+
+<ul>
+  <li>my first idea</li>
+</ul>`,
+        checks: 'checksBrainstormEasy'
       },
       bonus: {
-        task: 'put your to-do list on the page: add a <code>&lt;ul&gt;</code> with at least two <code>&lt;li&gt;</code> items, and wrap one finished thing in <code>&lt;s&gt;...&lt;/s&gt;</code> to cross it out.',
-        check: 'bonusPlanFirst'
+        task: 'cross out an idea you dropped: wrap one idea in <code>&lt;s&gt;...&lt;/s&gt;</code> inside its <code>&lt;li&gt;</code>. dropped ideas are part of brainstorming too.',
+        check: 'bonusBrainstorm'
       }
     },
 
@@ -502,6 +502,7 @@ p { font-family: Georgia, serif; }
       read: [
         'you know enough to build a real page now. headings, paragraphs, lists, links, pictures, css, a sprinkle of javascript, and how to keep it all tidy. that is most of the internet.',
         'your turn: pick something you love. a game, a pet, a snack, a band, a weird fact. make a page about it.',
+        'no idea yet? go back to <a href="lesson.html?id=brainstorm">brainstorm first, then build</a>. write lots of ideas fast, pick one, and shrink it to a small first version. then build that.',
         'make it yours. ugly is fine. unfinished is fine. boring is not allowed.',
         'when you are done here, head to <a href="sandbox.html">my own site</a> to keep building and download the page as a real <code>.html</code> file.'
       ],
