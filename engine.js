@@ -1,4 +1,4 @@
-/* kidcode engine: the adaptive rules, the progress model, the sandbox pages + planner, the tidy helper and the preview builder.
+/* kidcode engine: the adaptive rules, the progress model, the sandbox pages, the editor history, the tidy helper and the preview builder.
    no dom here on purpose, so the same file runs in the browser and in tests. */
 
 (function (root, factory) {
@@ -8,11 +8,11 @@
   'use strict';
 
   var PROGRESS_KEY = 'kidcode:v1';          /* lesson progress only */
-  var SANDBOX_KEY = 'kidcode:sandbox:v1';   /* the kid's own pages + planner. never touched by lesson resets. */
+  var SANDBOX_KEY = 'kidcode:sandbox:v1';   /* the kid's own pages. never touched by lesson resets. */
   var STEPS_AT = 2;   /* wrong tries before we show tiny steps + extra hints */
   var EASIER_AT = 3;  /* wrong tries before we offer the easier task */
   var MAX_PAGES = 8;  /* sandbox pages a kid can keep at once */
-  var MAX_TODOS = 30; /* planner to-do items */
+  var LESSON_ALIASES = { 'brainstorm': 'plan-first' }; /* new lesson id -> old lesson id, so saved progress from the old lesson still counts */
 
   /* ---------- progress records ---------- */
 
@@ -51,7 +51,9 @@
     if (!raw || typeof raw !== 'object') return p;
     var src = (raw.lessons && typeof raw.lessons === 'object') ? raw.lessons : {};
     ids.forEach(function (id) {
+      var old = false;
       var r = src[id];
+      if (!r && LESSON_ALIASES[id] && src[LESSON_ALIASES[id]]) { r = src[LESSON_ALIASES[id]]; old = true; }
       if (!r || typeof r !== 'object') return;
       var d = p.lessons[id];
       d.unlocked = r.unlocked === true;
@@ -67,7 +69,7 @@
       d.normalCode = typeof r.normalCode === 'string' ? r.normalCode : null;
       d.bonus = (r.bonus === 'done' || r.bonus === 'offered') ? r.bonus : 'none';
       d.bonusShown = r.bonusShown === true;
-      d.code = typeof r.code === 'string' ? r.code : null;
+      d.code = (!old && typeof r.code === 'string') ? r.code : null; /* the reworked lesson gets a fresh starter */
     });
     /* if a later lesson is open in this save (for example from before the newer lessons existed),
        the lessons before it are open too */
@@ -114,28 +116,10 @@
     catch (e) { return false; }
   }
 
-  /* ---------- my own site: pages + planner (its own save, never touched by lesson stuff) ---------- */
+  /* ---------- my own site: pages (its own save, never touched by lesson stuff) ---------- */
 
   function freshSandbox() {
-    return { v: 2, activeId: null, pages: [], planner: { title: '', goal: '', todos: [] } };
-  }
-
-  function normalizePlanner(raw) {
-    var pl = { title: '', goal: '', todos: [] };
-    if (!raw || typeof raw !== 'object') return pl;
-    if (typeof raw.title === 'string') pl.title = raw.title.slice(0, 80);
-    if (typeof raw.goal === 'string') pl.goal = raw.goal.slice(0, 240);
-    var seen = {};
-    (Array.isArray(raw.todos) ? raw.todos : []).forEach(function (t) {
-      if (!t || typeof t !== 'object') return;
-      var text = (typeof t.text === 'string' ? t.text : '').trim().slice(0, 120);
-      if (!text || pl.todos.length >= MAX_TODOS) return;
-      var id = (typeof t.id === 'string' && t.id && !seen[t.id]) ? t.id : null;
-      if (!id) { var n = 1; while (seen['t' + n]) n++; id = 't' + n; }
-      seen[id] = true;
-      pl.todos.push({ id: id, text: text, done: t.done === true });
-    });
-    return pl;
+    return { v: 2, activeId: null, pages: [] };
   }
 
   function nextPageId(s) {
@@ -169,7 +153,7 @@
       for (var i = 0; i < s.pages.length; i++) if (s.pages[i].id === raw.activeId) { s.activeId = raw.activeId; break; }
     }
     if (!s.activeId && s.pages.length) s.activeId = s.pages[0].id;
-    s.planner = normalizePlanner(raw.planner);
+    /* anything else in an old save (like the removed planner data) is quietly dropped */
     return s;
   }
 
@@ -217,34 +201,57 @@
     return (slug || 'my-own-site') + '.html';
   }
 
-  function addTodo(s, text) {
-    var clean = (typeof text === 'string' ? text.trim() : '').slice(0, 120);
-    if (!clean || !s.planner || s.planner.todos.length >= MAX_TODOS) return null;
-    var used = {};
-    s.planner.todos.forEach(function (t) { used[t.id] = true; });
-    var n = 1;
-    while (used['t' + n]) n++;
-    var todo = { id: 't' + n, text: clean, done: false };
-    s.planner.todos.push(todo);
-    return todo;
-  }
-  function toggleTodo(s, id) {
-    var list = (s.planner && s.planner.todos) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list[i].done = !list[i].done; return true; }
-    return false;
-  }
-  function deleteTodo(s, id) {
-    var list = (s.planner && s.planner.todos) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list.splice(i, 1); return true; }
-    return false;
-  }
-
   /* "start over" on the home page: clears lesson progress only.
-     the sandbox key is never read or written here, so their own pages and planner stay put. */
+     the sandbox key is never read or written here, so their own pages stay put. */
   function resetProgressIn(storage, ids) {
     var p = freshProgress(ids);
     saveJSON(storage, PROGRESS_KEY, p);
     return p;
+  }
+
+  /* ---------- editor history: undo and redo for the code editor ----------
+     a small snapshot stack. quick typing is grouped into one undo step, so one press of undo
+     takes back a burst of typing, not a single letter. pure logic, so the tests can drive it. */
+
+  var HISTORY_LIMIT = 200;
+  var TYPING_GAP = 700; /* ms: typing faster than this counts as one step */
+
+  function createHistory(limit) {
+    limit = (typeof limit === 'number' && limit > 0) ? Math.floor(limit) : HISTORY_LIMIT;
+    var past = [], future = [], current = '', lastAt = -Infinity;
+
+    function reset(text) {
+      past = []; future = []; current = String(text == null ? '' : text); lastAt = -Infinity;
+    }
+    /* call on every edit with the new editor text */
+    function record(next, now) {
+      next = String(next == null ? '' : next);
+      if (next === current) return false;
+      now = (typeof now === 'number') ? now : Date.now();
+      if (!(past.length && (now - lastAt) < TYPING_GAP)) past.push(current);
+      future = [];
+      current = next; lastAt = now;
+      if (past.length > limit) past.shift();
+      return true;
+    }
+    function canUndo() { return past.length > 0; }
+    function canRedo() { return future.length > 0; }
+    function undo() {
+      if (!past.length) return null;
+      future.push(current);
+      current = past.pop();
+      lastAt = -Infinity;
+      return current;
+    }
+    function redo() {
+      if (!future.length) return null;
+      past.push(current);
+      current = future.pop();
+      lastAt = -Infinity;
+      return current;
+    }
+    function value() { return current; }
+    return { reset: reset, record: record, undo: undo, redo: redo, canUndo: canUndo, canRedo: canRedo, value: value };
   }
 
   /* ---------- tidy helper: friendly tips about messy code ---------- */
@@ -489,7 +496,6 @@
     STEPS_AT: STEPS_AT,
     EASIER_AT: EASIER_AT,
     MAX_PAGES: MAX_PAGES,
-    MAX_TODOS: MAX_TODOS,
     freshRecord: freshRecord,
     freshProgress: freshProgress,
     normalizeProgress: normalizeProgress,
@@ -497,7 +503,6 @@
     loadJSON: loadJSON,
     saveJSON: saveJSON,
     freshSandbox: freshSandbox,
-    normalizePlanner: normalizePlanner,
     normalizeSandbox: normalizeSandbox,
     nextPageId: nextPageId,
     getPage: getPage,
@@ -506,10 +511,8 @@
     deletePage: deletePage,
     renamePage: renamePage,
     pageFileName: pageFileName,
-    addTodo: addTodo,
-    toggleTodo: toggleTodo,
-    deleteTodo: deleteTodo,
     resetProgressIn: resetProgressIn,
+    createHistory: createHistory,
     tidyTips: tidyTips,
     isUnlocked: isUnlocked,
     isDone: isDone,
