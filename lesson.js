@@ -59,6 +59,9 @@
   var tidyBox = $('tidyBox');
   var barBtn = $('barBtn');
   var barNext = index < LESSONS.length - 1 ? lessonHref(index + 1) : 'sandbox.html';
+  var undoBtn = $('undoBtn');
+  var redoBtn = $('redoBtn');
+  var history = E.createHistory(200);
 
   function save() { E.saveJSON(storage, E.PROGRESS_KEY, progress); }
   function lessonHref(i) { return 'lesson.html?id=' + encodeURIComponent(IDS[i]); }
@@ -177,6 +180,8 @@
 
   editor.addEventListener('input', function () {
     clearTimeout(timer);
+    history.record(editor.value);
+    updateHistoryButtons();
     saveNote.textContent = '';
     timer = setTimeout(function () {
       updatePreview();
@@ -186,7 +191,35 @@
     }, 320);
   });
 
+  /* ---------- undo / redo: typing history for the editor ---------- */
+
+  function updateHistoryButtons() {
+    if (undoBtn) undoBtn.disabled = !history.canUndo();
+    if (redoBtn) redoBtn.disabled = !history.canRedo();
+  }
+
+  /* put one history step into the editor: preview, draft and caret follow along */
+  function applyHistory(next) {
+    if (next === null) return;
+    clearTimeout(timer);
+    editor.value = next;
+    updatePreview();
+    rec.code = next;
+    save();
+    saveNote.textContent = 'saved';
+    updateHistoryButtons();
+    editor.focus();
+    editor.selectionStart = editor.selectionEnd = next.length;
+  }
+  function doUndo() { applyHistory(history.undo()); }
+  function doRedo() { applyHistory(history.redo()); }
+
+  if (undoBtn) undoBtn.addEventListener('click', doUndo);
+  if (redoBtn) redoBtn.addEventListener('click', doRedo);
+
   editor.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); if (ev.shiftKey) doRedo(); else doUndo(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && (ev.key === 'y' || ev.key === 'Y')) { ev.preventDefault(); doRedo(); return; }
     if (ev.key === 'Escape') { escaped = true; return; }
     if (ev.key === 'Tab' && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey && !escaped) {
       ev.preventDefault();
@@ -450,6 +483,8 @@
     }
     clearTimeout(timer);
     editor.value = starter;
+    history.reset(starter); /* reset is a fresh start, not an undo step. you cannot undo a reset. */
+    updateHistoryButtons();
     rec.code = starter;
     save();
     updatePreview();
@@ -468,6 +503,8 @@
     rec.easy = (next === 'easy');
     clearTimeout(timer);
     editor.value = (next === 'easy') ? lesson.easier.starter : (rec.normalCode != null ? rec.normalCode : lesson.starter);
+    history.reset(editor.value);
+    updateHistoryButtons();
     rec.code = editor.value;
     save();
     updatePreview();
@@ -521,6 +558,8 @@
 
   renderStatic();
   editor.value = (rec.code !== null) ? rec.code : currentStarter();
+  history.reset(editor.value);
+  updateHistoryButtons();
   updatePreview();
   updateAdaptiveUI();
   updateBar();
