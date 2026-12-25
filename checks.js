@@ -40,6 +40,14 @@
   }
   function first(re, code) { var m = String(code || '').match(re); return m ? m[1] : null; }
 
+  /* a real web address: starts with http(s):// and has a dot after it, or a plain domain like example.com */
+  function looksLikeUrl(v) {
+    v = String(v || '').trim();
+    if (/^javascript:/i.test(v)) return false;
+    if (/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(v)) return true;
+    return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(v);
+  }
+
   /* find all "selector { body }" pairs in a style block (flat rules only, which is all we teach) */
   function cssRules(css) {
     var out = [], re = /([^{}]+)\{([^{}]*)\}/g, m;
@@ -154,6 +162,8 @@
         r.push(false, 'your <a> needs an href with a web address, like <a href="https://example.com">cool site</a>.');
       } else if (href.trim() === '' || href.trim() === '#') {
         r.push(false, 'almost, href="#" is a placeholder. it points at nowhere. put a real address there, like https://example.com.');
+      } else if (!looksLikeUrl(href)) {
+        r.push(false, 'almost, "' + href.trim().slice(0, 30) + '" does not look like a web address yet. it should start with https:// and look like https://example.com.');
       } else if (!words) {
         r.push(false, 'your link needs some words between <a ...> and </a> so people know what they are clicking.');
       } else {
